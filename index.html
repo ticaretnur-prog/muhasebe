@@ -439,9 +439,13 @@ body.pv-open{overflow:hidden}
 .firmbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .modal-f:empty{display:none!important}
 .menu-b{font-size:13px;font-weight:650;color:var(--muted);margin:16px 0 8px}.menu-b:first-child{margin-top:0}
-.menu-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.menu-g button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:84px;padding:10px 4px;border:0;border-radius:14px;background:#edf1f6;font:inherit;font-size:12.5px;line-height:1.2;font-weight:600;color:var(--ink);cursor:pointer}
-.menu-g svg{width:24px;height:24px;color:#3f6488}.menu-g button:active{background:#dde5ee}
+.menu-s{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:2px 0 6px}
+.menu-s button{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;padding:4px 0;font:inherit;font-size:13px;font-weight:500;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.menu-s i{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:#eaf0f6;color:var(--brand)}.menu-s svg{width:23px;height:23px}.menu-s button:active i{background:#d5e1ed}
+.menu-l button{display:flex;align-items:center;gap:14px;width:100%;min-height:50px;padding:6px 4px;border:0;border-bottom:1px solid var(--line2);background:none;font:inherit;font-size:15px;color:var(--ink);text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.menu-l button:last-child{border-bottom:0}.menu-l span{flex:1;min-width:0}.menu-l svg{width:21px;height:21px;flex:none;color:#48657f}
+.menu-l button::after{content:'';width:7px;height:7px;margin-right:4px;border:solid #8895a1;border-width:1.5px 1.5px 0 0;transform:rotate(45deg)}
+.menu-l button:active{background:#f1f5f9}.menu-l [aria-current]{color:var(--brand);font-weight:650}.menu-l [aria-current] svg{color:var(--brand)}
 .menu-ben{display:flex;align-items:center;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .d-tut{font-size:30px;font-weight:700;letter-spacing:-.8px;text-align:center;padding:4px 0 16px}
 .d-list>div{display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid var(--line)}
@@ -471,6 +475,7 @@ body.pv-open{overflow:hidden}
 
 .surum-bar{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:45;display:flex;align-items:center;gap:14px;background:#132a40;color:#fff;padding:10px 12px 10px 18px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.25);font-size:14.5px;white-space:nowrap}
 .surum-bar[hidden],body.locked .surum-bar{display:none}.surum-bar .btn{background:#fff;color:#132a40;border-color:#fff}
+.not-m{overflow-wrap:anywhere}.todo-i.bad .todo-dot{background:var(--bad)}
 .surum h4{margin:0 0 4px;font-size:15px}.surum ul{margin:0 0 16px;padding-left:20px;line-height:1.7}
 @media (max-width:699px){.surum-bar{left:16px;right:16px;transform:none;justify-content:space-between;bottom:calc(var(--tab-h) + 34px + env(safe-area-inset-bottom))}}
 @media print{.surum-bar{display:none}}
@@ -691,7 +696,7 @@ function yaziyla(x){
   if(n===0)s='Sıfır';while(n>0){const p=n%1000;if(p)s=(i===1&&p===1?'':uc(p))+gr[i]+s;n=Math.floor(n/1000);i++;}
   return s+' Türk Lirası'+(k?' '+uc(k)+' Kuruş':'');
 }
-const ICONS={home:'M3 11l9-8 9 8M5 10v10h14V10',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',bank:'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',
+const ICONS={pay:'M20.5 14A9 9 0 1110 3.5V14zM14 3.2A9 9 0 0120.8 10H14z',home:'M3 11l9-8 9 8M5 10v10h14V10',list:'M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01',bank:'M3 10l9-6 9 6M5 10v8M9.5 10v8M14.5 10v8M19 10v8M3 20h18',
   card:'M2 6h20v12H2zM2 10h20M6 15h4',users:'M9 11a4 4 0 100-8 4 4 0 000 8zM2 21c0-4 3-6 7-6s7 2 7 6M16 3.5a4 4 0 010 7.5M18 15c2.3.6 4 2.6 4 6',
   key:'M14.5 9.5a4.5 4.5 0 10-3.9 4.46L9 15.5V18H6.5v2.5H3V17l6.04-6.04A4.5 4.5 0 0114.5 9.5zM16 8h.01',calendar:'M3 5h18v16H3zM3 9h18M8 3v4M16 3v4M7 13h2M11 13h2M15 13h2M7 17h2M11 17h2',
   chart:'M4 20V11M10 20V4M16 20v-7M21 20H3',target:'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM12 12h.01',user:'M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c0-4 4-6 8-6s8 2 8 6',
@@ -754,7 +759,7 @@ function load(){loadFirms();let raw=null;try{raw=DS.getItem(dKey());}catch(e){st
   try{S=raw?JSON.parse(raw):seed();}catch(e){S=seed();}
   if(migrate()||!raw)save(true);
   const fr=FIRMS.list.find(f=>f.id===FIRMS.aktif);if(fr&&fr.ad!==S.settings.firma){fr.ad=S.settings.firma;try{DS.setItem(FKEY,JSON.stringify(FIRMS));}catch(_){}}}
-function migrate(){let ch=false;const d=seed();if(!Array.isArray(S.disGelir))S.disGelir=[];
+function migrate(){let ch=false;const d=seed();if(!Array.isArray(S.disGelir))S.disGelir=[];if(!Array.isArray(S.notlar))S.notlar=[];
   for(const k of ['cats','accounts','people','plans','tx'])if(!Array.isArray(S[k])){S[k]=d[k];ch=true;}
   if(!Array.isArray(S.cari)){S.cari=[];ch=true;}if(!Array.isArray(S.ortaklar)){S.ortaklar=[];ch=true;}if(S.ortaklar.length&&S.tx.some(t=>t.tur==='transfer'&&S.ortaklar.some(o=>o.id===t.hedefId)))ch=true;
   if(!S.budget){S.budget={};ch=true;}if(!S.settings){S.settings=d.settings;ch=true;}
@@ -1001,7 +1006,7 @@ function monthTasksCard(k){const {vg,kr,mg,n,ok}=monthTasks(k);if(!n)return '';c
 
 /* ===================== Arayüz yardımcıları ===================== */
 const NAV=[['','Genel Bakış','home'],['islemler','Gelir & Gider','list'],['hesaplar','Kasa & Banka','bank'],['kartlar','Kredi Kartları','card'],
-  ['personel','Personel & Maaş','users'],['kiralar','Kira Gelirleri','key'],['odemeler','Vergi & Düzenli Ödeme','calendar'],['cari','Cari Hesaplar','receipt'],['ortaklar','Ortaklar','users'],
+  ['personel','Personel & Maaş','users'],['kiralar','Kira Gelirleri','key'],['odemeler','Vergi & Düzenli Ödeme','calendar'],['cari','Cari Hesaplar','receipt'],['ortaklar','Ortaklar','pay'],
   'Analiz',['raporlar','Raporlar','chart'],['butce','Bütçe','target'],
   'Tanımlar',['kisiler','Kişi & Firmalar','user'],['kategoriler','Kategoriler','tag'],['ayarlar','Ayarlar & Yedekleme','gear']];
 const hasKart=()=>S.accounts.some(a=>a.tip==='kart'&&a.aktif!==false);
@@ -1408,6 +1413,33 @@ function route(){if(!S||(WEB&&!ME))return;
   if(route._last===location.hash)window.scrollTo(0,sy);else window.scrollTo(0,0);route._last=location.hash;renderTabs(page);syncYaz();
 }
 
+/* ---------- Notlarım ----------
+   S.notlar: {id,metin,tekrar:'ay'|'',gun,tarih,biten}. Her ay tekrarlayan notta biten='2026-12' (yapıldığı ay),
+   tek seferlik notta yapıldığı gün; tek seferlik biten not o gün "Geri al" için görünür, sonra silinir. */
+const notBitti=n=>n.tekrar==='ay'?n.biten===curKey():!!n.biten;
+const notSon=n=>n.tekrar==='ay'?(+n.gun?curKey()+'-'+String(Math.min(+n.gun,new Date(+curKey().slice(0,4),+curKey().slice(5),0).getDate())).padStart(2,'0'):''):(n.tarih||'');
+const notBul=id=>S.notlar.find(n=>n.id===id);
+const notTemiz=()=>{S.notlar=S.notlar.filter(n=>n.tekrar==='ay'||!n.biten||n.biten===today());};
+function notKart(){const b=today(),L=S.notlar.filter(n=>!notBitti(n)).sort((x,y)=>(notSon(x)||'9').localeCompare(notSon(y)||'9')),B=S.notlar.filter(n=>notBitti(n)&&(n.tekrar==='ay'||n.biten===b));
+  const alt=n=>{const s=notSon(n),g=s?Math.round((new Date(s)-new Date(b))/864e5):null;return [n.tekrar==='ay'?'Her ay':'',s?'son gün '+dfmt(s)+(g<0?` (${-g} gün geçti)`:g===0?' (bugün)':g<=7?` (${g} gün kaldı)`:''):''].filter(Boolean).join(' · ');};
+  const lvl=n=>{const s=notSon(n);return !s?'':s<b?'bad':(new Date(s)-new Date(b))/864e5<=3?'warn':'';};
+  return `<div class="card" id="notKart" style="margin-top:16px"><div class="card-h"><h3>Notlarım</h3><button class="btn sm primary" data-act="notYeni">${ic('plus')}Not ekle</button></div>
+    ${L.length||B.length?`<div class="todo">${L.map(n=>`<div class="todo-i ${lvl(n)}"><span class="todo-dot"></span><div class="grow"><div class="not-m">${esc(n.metin)}</div>${alt(n)?`<div class="small muted">${alt(n)}</div>`:''}</div><button class="btn sm primary" data-act="notTamam" data-id="${esc(n.id)}">${ic('check')}Yapıldı</button><button class="btn sm ghost" data-act="notDuz" data-id="${esc(n.id)}">Düzenle</button></div>`).join('')}
+      ${B.map(n=>`<div class="todo-i ok"><span class="todo-dot"></span><div class="grow"><div class="not-m muted"><s>${esc(n.metin)}</s></div><div class="small muted">${n.tekrar==='ay'?'Bu ay yapıldı, ayın 1&rsquo;inde yeniden gelir':'Yapıldı, yarın listeden silinir'}</div></div><button class="btn sm ghost" data-act="notGeri" data-id="${esc(n.id)}">Geri al</button></div>`).join('')}</div>`
+      :`<div class="card-b small muted">Unutmak istemediklerinizi yazın. Örnek: “Banka ekstresini muhasebeye gönder”.</div>`}</div>`;}
+function notModal(id){const n=id?notBul(id):null;if(id&&!n)return;
+  openModal(n?'Notu düzenle':'Yeni not',`<div class="fgrid"><label class="f full">Not<input id="ntM" maxlength="200" placeholder="Örn: Banka ekstresini muhasebeye gönder" value="${esc(n?.metin||'')}"></label>
+    <label class="f">Ne sıklıkla?<select id="ntT"><option value="">Bir kez</option><option value="ay" ${n?.tekrar==='ay'?'selected':''}>Her ay tekrarla</option></select></label>
+    <label class="f" id="ntGk">Her ayın kaçına kadar? (isteğe bağlı)<input id="ntG" type="number" min="1" max="31" inputmode="numeric" placeholder="Örn: 5" value="${+n?.gun||''}"></label>
+    <label class="f" id="ntDk">Son gün (isteğe bağlı)<input id="ntD" type="date" value="${esc(n?.tarih||'')}"></label></div>`,
+    `${n?`<button class="btn danger" style="margin-right:auto" data-act="notSil" data-id="${esc(n.id)}">Sil</button>`:''}<button class="btn" data-act="closeModal">Vazgeç</button><button class="btn primary" data-act="modalSave">Kaydet</button>`,
+    {focus:'#ntM',mount:()=>{const f=()=>{const a=$('#ntT').value==='ay';$('#ntGk').style.display=a?'':'none';$('#ntDk').style.display=a?'none':'';};$('#ntT').onchange=f;f();},
+     save:()=>{const m=$('#ntM').value.trim(),a=$('#ntT').value,g=Math.round(+$('#ntG').value||0);if(!m){toast('Notu yazın');return;}if(a==='ay'&&$('#ntG').value&&(g<1||g>31)){toast('Gün 1 ile 31 arasında olmalı');return;}
+       notTemiz();const e=id?notBul(id):null,y={metin:m,tekrar:a,gun:a==='ay'?g:0,tarih:a==='ay'?'':$('#ntD').value};
+       if(e){if(e.tekrar!==a)e.biten='';Object.assign(e,y);}else S.notlar.push({id:uid('n'),...y,biten:''});save();closeModal();toast('Not kaydedildi');route();}});}
+function notDurum(id,b){const n=notBul(id);if(!n)return;n.biten=b?(n.tekrar==='ay'?curKey():today()):'';notTemiz();save();route();if(b)toast(n.tekrar==='ay'?'Yapıldı. Gelecek ay yeniden hatırlatılır.':'Yapıldı');}
+function notSil(id){S.notlar=S.notlar.filter(n=>n.id!==id);save();closeModal();toast('Not silindi');route();}
+
 /* ---------- Genel Bakış ---------- */
 PAGES['']=()=>{
   const y=Y(),M=monthAgg(y),T=totals(yTx(y));const ck=curKey();const thisY=ck.startsWith(y+'-');
@@ -1427,6 +1459,7 @@ PAGES['']=()=>{
     <div class="card kpi info"><div class="l">Kasa + banka (bugün)</div><div class="v">${tl(liq)}</div><div class="s">${S.accounts.filter(a=>a.tip!=='kart'&&a.aktif!==false).map(a=>esc(a.ad)+': '+short(accBalance(a.id,today()))).join(' · ')}</div></div>
     ${hasKart()?`<div class="card kpi warn"><div class="l">Kredi kartı borcu</div><div class="v">${tl(kb)}</div><div class="s">${(()=>{const ks=S.accounts.filter(a=>a.tip==='kart'&&a.aktif!==false).map(kartInfo).filter(k=>k.ekstreKalan>0.5);return ks.length?'Ekstre: '+tl(sum(ks,k=>k.ekstreKalan))+' · son gün '+dfmt(ks.map(k=>k.sonOdeme).sort()[0]):'Ödenmemiş ekstre yok';})()}</div></div>`:''}
   </div>
+  ${notKart()}
   ${monthTasksCard(curKey())}
   ${td.length?`<div class="card" style="margin-top:16px"><div class="card-h"><h3>Yapılacaklar ve uyarılar</h3><span class="hint">${td.length} madde</span></div><div class="todo">${td.map(x=>`<div class="todo-i ${x.lvl}"><span class="todo-dot"></span><div class="grow">${x.t}</div>${x.a}</div>`).join('')}</div></div>`
     :`<div class="alert ok" style="margin-top:16px">${ic('check')}Bekleyen ödeme veya tahsilat yok, her şey güncel.</div>`}
@@ -2568,6 +2601,7 @@ function txCSVRows(list){return [['Tarih','Tür','Kategori','Ana kategori','Aç�
 
 /* ===================== Olaylar ===================== */
 const ACT={
+  notYeni:()=>notModal(),notDuz:el=>notModal(el.dataset.id),notTamam:el=>notDurum(el.dataset.id,true),notGeri:el=>notDurum(el.dataset.id,false),notSil:el=>notSil(el.dataset.id),
   surumYeni:()=>surumModal(),surumBak:()=>surumBak(true),surumGuncelle:()=>surumGuncelle(),
   dKapsam:el=>{UI.dKapsam=el.dataset.v;route();},disGir:()=>disGirModal(),disDoldur:()=>disDoldur(),disAl:()=>disAlModal(),disDosya:()=>disDosyaSec(),
   hizli:()=>hizliModal(),hizliSec:el=>hizliSec(el.dataset.a),ctx:()=>ctxModal(),menuAc:()=>menuModal(),menuGit:el=>menuGit(el.dataset.k),firmaGec:el=>firmaGec(el.dataset.id),txDetay:el=>txDetay(el.dataset.id),filtreAc:()=>{UI.fAc=!UI.fAc;route();},ctxYil:el=>{closeModal();CHG.yil({value:el.dataset.y});},
@@ -2710,10 +2744,12 @@ function renderTabs(page){const el=$('#tabbar');if(!el||!S)return;const cnt=$('#
 function firmaGec(id){if(id===FIRMS.aktif){window.scrollTo({top:0,behavior:'smooth'});return;}route._last=null;switchFirm(id,'#/'+(location.hash.split('/')[1]||''));}
 const yonetici=()=>WEB&&ME?.role==='admin';
 const navListe=()=>yonetici()?[...NAV,['kullanicilar','Kullanıcılar','lock']]:NAV;
-function menuModal(){const hk=hasKart();
-  const kutu=(k,l,i)=>`<button data-act="menuGit" data-k="${k}">${ic(i)}<span>${l}</span></button>`;const G=[];
-  for(const n of navListe()){if(typeof n==='string'){G.push([n,[]]);continue;}if(!G.length)G.push(['Günlük işler',[]]);if(n[0]===''||(n[0]==='kartlar'&&!hk))continue;G[G.length-1][1].push(n);}
-  openModal('Menü',G.map(([b,L])=>`<div class="menu-b">${b}</div><div class="menu-g">${L.map(n=>kutu(n[0],n[0]==='ayarlar'?'Ayarlar':n[1],n[2])).join('')}</div>`).join('')
+/* Mobil menü: üstte sık kullanılan 4 sayfa, altında sade liste. Alt çubukta zaten olan sayfalar burada tekrarlanmaz. */
+const SIK=[['kiralar','Kira'],['raporlar','Raporlar'],['odemeler','Vergi'],['cari','Cari'],['personel','Personel'],['ortaklar','Ortaklar']];
+function menuModal(){const hk=hasKart(),alt=TABS().map(t=>t[0]),N=navListe().filter(n=>Array.isArray(n)&&n[0]!==''&&!alt.includes(n[0])&&(n[0]!=='kartlar'||hk));
+  const sik=SIK.filter(([k])=>N.some(n=>n[0]===k)).slice(0,4),bu=location.hash.replace(/^#\/?/,'').split('/')[0];
+  openModal('Menü',`<div class="menu-s">${sik.map(([k,l])=>`<button data-act="menuGit" data-k="${k}"><i>${ic(N.find(n=>n[0]===k)[2])}</i>${l}</button>`).join('')}</div>
+    <div class="menu-b">Diğerleri</div><div class="menu-l">${N.filter(n=>!sik.some(s=>s[0]===n[0])).map(n=>`<button data-act="menuGit" data-k="${n[0]}" ${n[0]===bu?'aria-current="page"':''}>${ic(n[2])}<span>${n[0]==='ayarlar'?'Ayarlar':n[1]}</span></button>`).join('')}</div>`
     +(WEB&&ME?`<div class="menu-ben"><div class="grow"><b>${esc(ME.name||'')}</b><div class="small muted">${ROL[ME.role]||''}</div></div><button class="btn sm" data-act="webCik">Çıkış yap</button></div>`:''),'',{noFocus:true});}
 function menuGit(k){closeModal();location.hash='#/'+k;}
 function hizliModal(){const b=(a,i,l,s)=>`<button data-act="hizliSec" data-a="${a}">${ic(i)}<div>${l}<span>${s}</span></div></button>`;
@@ -2909,8 +2945,9 @@ if(WEB){document.addEventListener('visibilitychange',()=>{if(!ME)return;if(docum
 
 /* ===================== Sürüm ve yenilikler =====================
    Yeni bir şey eklenince SURUM artırılır, YENILIK listesinin EN BAŞINA kayıt konur. y: herkes görür, a: yalnız yönetici görür. */
-const SURUM='1.5';
+const SURUM='1.6';
 const YENILIK=[
+ {v:'1.6',t:'2026-12-23',y:['<b>Notlarım:</b> Genel Bakış sayfasına kendi notlarınızı ekleyin. Her ay tekrarlanan notlar, yapıldı deyince ertesi ay yeniden gelir.','<b>Telefonda yeni menü:</b> üstte sık kullandığınız dört sayfa, altında sade liste.']},
  {v:'1.5',t:'2026-12-23',y:['Telefonda Menü simgeleri sadeleşti, göz yormuyor.']},
  {v:'1.4',t:'2026-12-23',y:['Giderler artık turuncu yerine kırmızı görünüyor.','Telefonda Menü kutuları renkli, simgeler daha belirgin.']},
  {v:'1.3',t:'2026-12-23',y:['<b>Gelir gideri karşılıyor mu?</b> Raporlar bölümünde aylık ve yıllık gelir gider tablosu.','Bankaya yatan kiralar elle ya da Kira Takip yedeğinden eklenebiliyor.','Yeni sürüm çıkınca program haber veriyor ve nelerin değiştiğini gösteriyor.','30 dakika kullanılmayan cihazda oturum kapanıyor.'],a:['<b>Kullanıcılar</b> sekmesi: kullanıcı ekleme, erişim kayıtları ve kayıt geçmişi.']},
