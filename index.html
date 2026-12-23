@@ -440,8 +440,8 @@ body.pv-open{overflow:hidden}
 .modal-f:empty{display:none!important}
 .menu-b{font-size:13px;font-weight:650;color:var(--muted);margin:16px 0 8px}.menu-b:first-child{margin-top:0}
 .menu-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.menu-g button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:98px;padding:10px 4px;border:1px solid #c5d5e6;border-radius:14px;background:#e2ecf6;font:inherit;font-size:12.5px;line-height:1.2;font-weight:600;color:var(--ink);cursor:pointer}
-.menu-g svg{width:44px;height:44px;padding:10px;border-radius:13px;background:var(--brand);color:#fff}.menu-g button:active{background:#cfdfef}
+.menu-g button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:84px;padding:10px 4px;border:0;border-radius:14px;background:#edf1f6;font:inherit;font-size:12.5px;line-height:1.2;font-weight:600;color:var(--ink);cursor:pointer}
+.menu-g svg{width:24px;height:24px;color:#3f6488}.menu-g button:active{background:#dde5ee}
 .menu-ben{display:flex;align-items:center;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .d-tut{font-size:30px;font-weight:700;letter-spacing:-.8px;text-align:center;padding:4px 0 16px}
 .d-list>div{display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid var(--line)}
@@ -2909,8 +2909,9 @@ if(WEB){document.addEventListener('visibilitychange',()=>{if(!ME)return;if(docum
 
 /* ===================== Sürüm ve yenilikler =====================
    Yeni bir şey eklenince SURUM artırılır, YENILIK listesinin EN BAŞINA kayıt konur. y: herkes görür, a: yalnız yönetici görür. */
-const SURUM='1.4';
+const SURUM='1.5';
 const YENILIK=[
+ {v:'1.5',t:'2026-12-23',y:['Telefonda Menü simgeleri sadeleşti, göz yormuyor.']},
  {v:'1.4',t:'2026-12-23',y:['Giderler artık turuncu yerine kırmızı görünüyor.','Telefonda Menü kutuları renkli, simgeler daha belirgin.']},
  {v:'1.3',t:'2026-12-23',y:['<b>Gelir gideri karşılıyor mu?</b> Raporlar bölümünde aylık ve yıllık gelir gider tablosu.','Bankaya yatan kiralar elle ya da Kira Takip yedeğinden eklenebiliyor.','Yeni sürüm çıkınca program haber veriyor ve nelerin değiştiğini gösteriyor.','30 dakika kullanılmayan cihazda oturum kapanıyor.'],a:['<b>Kullanıcılar</b> sekmesi: kullanıcı ekleme, erişim kayıtları ve kayıt geçmişi.']},
  {v:'1.2',t:'2026-12-23',y:['Telefon için yeni ana sayfa, alt menü ve üstte firma düğmeleri.','Beyaz zeminli yeni simge.']},
