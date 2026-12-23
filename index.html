@@ -22,7 +22,7 @@
   --brand:#1f5a8a; --brand2:#2a6fa6; --brand-soft:#e6eff7; --side:#132a40; --side2:#1d3b57;
   --warn:#a85512; --warn-soft:#fcefe2; --bad:#b42318; --bad-soft:#fdeceb; --ok:#1c7a4b; --ok-soft:#e4f4ea;
   --info:#285a9b; --info-soft:#e8eff9; --radius:10px;
-  --gelir:#2f8a5f; --gider:#cf5f2f;
+  --gelir:#2f8a5f; --gider:#c9302c;
   --shadow:0 1px 2px rgba(16,24,32,.05),0 2px 6px rgba(16,24,32,.05);
 }
 *{box-sizing:border-box}
@@ -134,7 +134,7 @@ table.t td.nm{white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:e
 .tag.info{background:var(--info-soft);color:var(--info)}
 .tag.gray{background:#eef1f4;color:#5d6974}
 .tag.gelir{background:#e3f3ea;color:#21704a}
-.tag.gider{background:#fbeae2;color:#a6461c}
+.tag.gider{background:#fde8e7;color:#a61f1b}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .tchip{border:1px solid var(--line);background:#fff;border-radius:20px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
 .tchip:hover{border-color:var(--brand);background:var(--brand-soft)}
@@ -193,7 +193,7 @@ table.t td.nm{white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:e
 .turbar{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
 .turbar button{border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px;font:inherit;font-weight:600;cursor:pointer;color:var(--muted)}
 .turbar button.on.gelir{background:#e3f3ea;border-color:var(--gelir);color:#1f6b46}
-.turbar button.on.gider{background:#fbeae2;border-color:var(--gider);color:#9a3f17}
+.turbar button.on.gider{background:#fde8e7;border-color:var(--gider);color:#a61f1b}
 .turbar button.on.transfer{background:#e8eff9;border-color:var(--info);color:#285a9b}
 .acc-card{padding:14px 16px;cursor:pointer;transition:border-color .15s}
 .acc-card:hover{border-color:var(--brand)}
@@ -281,13 +281,13 @@ body.locked #lock{display:flex;position:fixed;inset:0;align-items:center;justify
 .lg-info b{color:#132a40}
 .lg-kpi{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
 .lg-kpi>div{border:1px solid #dfe5eb;border-left:4px solid #2f8a5f;border-radius:4px;padding:7px 11px;background:#fff}
-.lg-kpi>div.c{border-left-color:#cf5f2f}
+.lg-kpi>div.c{border-left-color:#c9302c}
 .lg-kpi>div.n{border-left-color:#132a40;background:#132a40;color:#fff}
 .lg-kpi>div.n.neg{border-left-color:#b3261e;background:#7a1c17}
 .lg-kpi span{display:block;font-size:8.5px;text-transform:uppercase;letter-spacing:1px;color:#66727e;font-weight:700}
 .lg-kpi .n span,.lg-kpi .n i{color:#c9d6e2}
 .lg-kpi b{display:block;font-size:16px;margin:2px 0 1px;font-variant-numeric:tabular-nums}
-.lg-kpi .g b{color:#1f6e48}.lg-kpi .c b{color:#b04a1f}
+.lg-kpi .g b{color:#1f6e48}.lg-kpi .c b{color:#b3261e}
 .lg-kpi i{font-style:normal;font-size:8.5px;color:#8a95a0}
 .doc.lg table.lg-t{width:100%;border-collapse:collapse;font-size:9.3px}
 .lg-t thead th{background:#132a40;color:#fff;padding:5px 5px;font-size:8.3px;letter-spacing:.7px;text-transform:uppercase;font-weight:700;border-right:1px solid #2a4560}
@@ -300,7 +300,7 @@ body.locked #lock{display:flex;position:fixed;inset:0;align-items:center;justify
 .lg-k{font-size:8.3px;color:#7a8692}
 .lg-h{font-size:8.8px}
 .lg-tk{font-style:normal;font-size:7.8px;color:#6b5a2e;background:#f6efe0;border-radius:3px;padding:0 4px;white-space:nowrap}
-.lg-g{color:#1f6e48}.lg-c{color:#b04a1f}.lg-m{color:#7a8692}
+.lg-g{color:#1f6e48}.lg-c{color:#b3261e}.lg-m{color:#7a8692}
 .lg-b{font-weight:600;color:#132a40;background:#f6f8fa}
 .lg-b.neg{color:#b3261e}
 .lg-tr td{color:#66727e;font-style:italic}
@@ -320,7 +320,7 @@ body.locked #lock{display:flex;position:fixed;inset:0;align-items:center;justify
 .lg-sum tfoot td{background:none;font-weight:800;color:#132a40;border-top:1.5px solid #132a40;border-bottom:0}
 .lg-bar{width:28%}
 .lg-bar i{display:block;height:6px;border-radius:3px;background:#2f8a5f}
-.lg-bar i.c{background:#cf5f2f}
+.lg-bar i.c{background:#c9302c}
 .lg-p{color:#8a95a0;width:30px}
 .lg-none{color:#8a95a0;font-style:italic;padding:8px 0;text-align:center}
 .lg-sign{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:24px;text-align:center;break-inside:avoid;page-break-inside:avoid}
@@ -368,16 +368,16 @@ body.locked #lock{display:flex;position:fixed;inset:0;align-items:center;justify
 :where(.doc.lg:not(.classic)) .lg-info{background:#e1ecf8;border:1px solid #b9cfe6;border-left:4px solid #1f5a8a;color:#1d2b38}
 :where(.doc.lg:not(.classic)) .lg-info b{color:#0f2a44}
 :where(.doc.lg:not(.classic)) .lg-kpi>div{background:#e0f3e7;border:1px solid #9fd2b3;border-left:5px solid #158a4f}
-:where(.doc.lg:not(.classic)) .lg-kpi>div.c{background:#fde7dc;border-color:#f0b597;border-left-color:#d1531c}
+:where(.doc.lg:not(.classic)) .lg-kpi>div.c{background:#fde3e1;border-color:#eba9a5;border-left-color:#cc2b26}
 :where(.doc.lg:not(.classic)) .lg-kpi>div.n{background:#0f2a44;border-color:#0f2a44;border-left-color:#c8962e}
 :where(.doc.lg:not(.classic)) .lg-kpi>div.n.neg{background:#8f1d16;border-color:#8f1d16}
-:where(.doc.lg:not(.classic)) .lg-kpi span{color:#3a4855}:where(.doc.lg:not(.classic)) .lg-kpi .g b{color:#0b6b3a}:where(.doc.lg:not(.classic)) .lg-kpi .c b{color:#b23d0e}:where(.doc.lg:not(.classic)) .lg-kpi i{color:#4d5b68}
+:where(.doc.lg:not(.classic)) .lg-kpi span{color:#3a4855}:where(.doc.lg:not(.classic)) .lg-kpi .g b{color:#0b6b3a}:where(.doc.lg:not(.classic)) .lg-kpi .c b{color:#b3261e}:where(.doc.lg:not(.classic)) .lg-kpi i{color:#4d5b68}
 :where(.doc.lg:not(.classic)) .lg-kpi .n span,:where(.doc.lg:not(.classic)) .lg-kpi .n i{color:#d4e0ec}:where(.doc.lg:not(.classic)) .lg-kpi .n b{color:#fff}
 :where(.doc.lg:not(.classic)) .lg-t thead th{background:#0f2a44;border-right-color:#2c4c6d}
 :where(.doc.lg:not(.classic)) .lg-t td{border-bottom:1px solid #d3dce5}
 :where(.doc.lg:not(.classic)) .lg-t tbody tr:nth-child(even):not(.lg-mh):not(.lg-ms):not(.grp):not(.sub):not(.tot):not(.net) td{background:#f0f5fa}
 :where(.doc.lg:not(.classic)) .lg-t .c{color:#5b6875}:where(.doc.lg:not(.classic)) .lg-k{color:#53606d}:where(.doc.lg:not(.classic)) .lg-m{color:#53606d}:where(.doc.lg:not(.classic)) .lg-t td b{color:#0f2a44;font-weight:700}
-:where(.doc.lg:not(.classic)) .lg-g{color:#0b7a40;font-weight:600}:where(.doc.lg:not(.classic)) .lg-c{color:#c2410c;font-weight:600}
+:where(.doc.lg:not(.classic)) .lg-g{color:#0b7a40;font-weight:600}:where(.doc.lg:not(.classic)) .lg-c{color:#c0221c;font-weight:600}
 :where(.doc.lg:not(.classic)) .lg-b{background:#e6eef7;color:#0f2a44;font-weight:700}
 :where(.doc.lg:not(.classic)) .lg-mh td,:where(.doc.lg:not(.classic)) .lg-t tr.grp td,:where(.doc.lg:not(.classic)) .lg-t tr.sub td{background:#cfe0f2!important;color:#0f2a44;border-left:4px solid #c8962e;border-top:1px solid #9db9d6;border-bottom:1px solid #9db9d6}
 :where(.doc.lg:not(.classic)) .lg-mh span{color:#2b4a69}
@@ -387,7 +387,7 @@ body.locked #lock{display:flex;position:fixed;inset:0;align-items:center;justify
 :where(.doc.lg:not(.classic)) .lg-tr td{color:#3f5263}
 :where(.doc.lg:not(.classic)) .lg-sum h4{color:#0f2a44;border-bottom:3px solid #c8962e}
 :where(.doc.lg:not(.classic)) .lg-sum td,:where(.doc.lg:not(.classic)) .lg-sum th{border-bottom:1px solid #dbe3ea}
-:where(.doc.lg:not(.classic)) .lg-bar i{background:#158a4f}:where(.doc.lg:not(.classic)) .lg-bar i.c{background:#d1531c}:where(.doc.lg:not(.classic)) .lg-p{color:#4d5b68}
+:where(.doc.lg:not(.classic)) .lg-bar i{background:#158a4f}:where(.doc.lg:not(.classic)) .lg-bar i.c{background:#cc2b26}:where(.doc.lg:not(.classic)) .lg-p{color:#4d5b68}
 :where(.doc.lg:not(.classic)) .lg-sum tfoot td{border-top:2px solid #0f2a44}
 :where(.doc.lg:not(.classic)) .lg-sign span{color:#3a4855}:where(.doc.lg:not(.classic)) .lg-sign b{color:#0f2a44}:where(.doc.lg:not(.classic)) .lg-sign i{color:#4d5b68;border-top:1.5px solid #0f2a44}
 :where(.doc.lg:not(.classic)) .lg-foot{color:#53606d;border-top:2px solid #0f2a44}
@@ -440,8 +440,8 @@ body.pv-open{overflow:hidden}
 .modal-f:empty{display:none!important}
 .menu-b{font-size:13px;font-weight:650;color:var(--muted);margin:16px 0 8px}.menu-b:first-child{margin-top:0}
 .menu-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.menu-g button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:86px;padding:8px 4px;border:1px solid var(--line);border-radius:14px;background:#fff;font:inherit;font-size:12.5px;line-height:1.2;font-weight:600;color:var(--ink);cursor:pointer}
-.menu-g svg{width:25px;height:25px;color:var(--brand)}
+.menu-g button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:98px;padding:10px 4px;border:1px solid #c5d5e6;border-radius:14px;background:#e2ecf6;font:inherit;font-size:12.5px;line-height:1.2;font-weight:600;color:var(--ink);cursor:pointer}
+.menu-g svg{width:44px;height:44px;padding:10px;border-radius:13px;background:var(--brand);color:#fff}.menu-g button:active{background:#cfdfef}
 .menu-ben{display:flex;align-items:center;gap:12px;margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}
 .d-tut{font-size:30px;font-weight:700;letter-spacing:-.8px;text-align:center;padding:4px 0 16px}
 .d-list>div{display:flex;justify-content:space-between;gap:18px;padding:11px 0;border-bottom:1px solid var(--line)}
@@ -509,7 +509,7 @@ body.pv-open{overflow:hidden}
   .m-kisa{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:18px 0 16px}
   .m-kisa button{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;font:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
   .m-kisa i{width:54px;height:54px;border-radius:18px;display:grid;place-items:center;background:#e4edf6;color:var(--brand)}
-  .m-kisa i.gelir,.m-tx i.gelir{background:#dff1e7;color:#22704a}.m-kisa i.gider,.m-tx i.gider{background:#fbe6dc;color:#a8461c}
+  .m-kisa i.gelir,.m-tx i.gelir{background:#dff1e7;color:#22704a}.m-kisa i.gider,.m-tx i.gider{background:#fce1df;color:#a61f1b}
   .m-kisa svg{width:24px;height:24px}
   .m-ay{display:grid;grid-template-columns:1fr 1fr;padding:4px 16px}.m-ay>div{padding:12px 0;min-width:0}.m-ay>div:nth-child(2){padding-left:14px;border-left:1px solid var(--line)}
   .m-ay span{display:block;font-size:13px;color:var(--muted)}.m-ay b{font-size:clamp(15px,4.6vw,19px);letter-spacing:-.4px;white-space:nowrap}
@@ -1282,7 +1282,7 @@ function barChart(data,la='Gelir',lb='Gider'){
   let g='';for(let i=0;i<=4;i++){const yv=P.t+ih-ih*i/4;g+=`<line x1="${P.l}" x2="${W-P.r}" y1="${yv}" y2="${yv}" stroke="#e7ecf0"/><text x="${P.l-8}" y="${yv+4}" font-size="11" text-anchor="end" fill="#7b8792">${short(nice*i)}</text>`;}
   data.forEach((d,i)=>{const x=P.l+i*bw+bw/2;const ha=d.a/(nice*4)*ih,hb=d.b/(nice*4)*ih;
     g+=`<rect x="${x-w-1}" y="${P.t+ih-ha}" width="${w}" height="${Math.max(0,ha)}" rx="2" fill="#2f8a5f"><title>${d.label} — ${la}: ${tl(d.a)}</title></rect>`;
-    g+=`<rect x="${x+1}" y="${P.t+ih-hb}" width="${w}" height="${Math.max(0,hb)}" rx="2" fill="#cf5f2f"><title>${d.label} — ${lb}: ${tl(d.b)}</title></rect>`;
+    g+=`<rect x="${x+1}" y="${P.t+ih-hb}" width="${w}" height="${Math.max(0,hb)}" rx="2" fill="#c9302c"><title>${d.label} — ${lb}: ${tl(d.b)}</title></rect>`;
     g+=`<text x="${x}" y="${H-9}" font-size="11" text-anchor="middle" fill="#62707c">${d.label}</text>`;});
   return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;}
 function hbars(rows,cls=''){const mx=Math.max(...rows.map(r=>r.v),1);
@@ -1432,7 +1432,7 @@ PAGES['']=()=>{
     :`<div class="alert ok" style="margin-top:16px">${ic('check')}Bekleyen ödeme veya tahsilat yok, her şey güncel.</div>`}
   ${mobilSon(recent)}
   <div class="grid g21" style="margin-top:16px">
-    <div class="card"><div class="card-h"><h3>Aylık gelir ve gider — ${y}</h3><div class="legend"><span><i style="background:#2f8a5f"></i>Gelir</span><span><i style="background:#cf5f2f"></i>Gider</span></div></div><div class="card-b chart">${barChart(M.map((m,i)=>({label:MONTHS[i].slice(0,3),a:m.g,b:m.c})))}</div></div>
+    <div class="card"><div class="card-h"><h3>Aylık gelir ve gider — ${y}</h3><div class="legend"><span><i style="background:#2f8a5f"></i>Gelir</span><span><i style="background:#c9302c"></i>Gider</span></div></div><div class="card-b chart">${barChart(M.map((m,i)=>({label:MONTHS[i].slice(0,3),a:m.g,b:m.c})))}</div></div>
     <div class="card"><div class="card-h"><h3>Aylık net sonuç</h3><a class="small" href="#/raporlar/ozet">Rapor →</a></div><div class="tbl-wrap"><table class="t dense"><thead><tr><th>Ay</th><th class="r">Net</th><th class="r">Kümülatif</th></tr></thead><tbody>
       ${M.map((m,i)=>{cum+=m.n;return `<tr><td>${MONTHS[i]}</td><td class="r ${m.n<0?'red':m.n>0?'green':''}">${m.g||m.c?tl(m.n):'—'}</td><td class="r muted">${m.g||m.c?tl(cum):''}</td></tr>`;}).join('')}</tbody></table></div></div>
   </div>
@@ -1986,7 +1986,7 @@ PAGES['raporlar']=(p)=>{
     const G=block('gelir'),C=block('gider');
     h=`<div class="card"><div class="card-h"><h3>${r==='detay'?'Kategori bazında aylık döküm':'Ana kategori bazında gelir tablosu'}</h3><span class="hint">Yalnızca hareket olan kalemler gösterilir</span></div><div class="tbl-wrap"><table class="t dense" id="repT"><thead><tr>${th}</tr></thead><tbody>
       <tr class="grp" style="--x:1"><td colspan="14" style="background:#e3f3ea;color:#1f6b46">GELİRLER</td></tr>${G.out}${rowH('TOPLAM GELİR',G.tot,'tot')}
-      <tr class="grp"><td colspan="14" style="background:#fbeae2;color:#9a3f17">GİDERLER</td></tr>${C.out}${rowH('TOPLAM GİDER',C.tot,'tot')}
+      <tr class="grp"><td colspan="14" style="background:#fde8e7;color:#a61f1b">GİDERLER</td></tr>${C.out}${rowH('TOPLAM GİDER',C.tot,'tot')}
       ${rowH('NET (GELİR − GİDER)',G.tot.map((v,i)=>v-C.tot[i]),'net')}</tbody></table></div></div>`;}
   else if(r==='hesap'){
     h=`<div class="card"><div class="card-h"><h3>Hesap / ödeme şekline göre aylık hareketler</h3></div><div class="tbl-wrap"><table class="t dense" id="repT"><thead><tr>${th}</tr></thead><tbody>
@@ -2085,7 +2085,7 @@ PAGES['butce']=()=>{
     <div class="card kpi accent"><div class="l">Planlanan net</div><div class="v">${tl(G.tb-C.tb)}</div></div><div class="card kpi info"><div class="l">Gerçekleşen net</div><div class="v">${tl(G.ta-C.ta)}</div></div></div>
   <div class="card" style="margin-top:16px"><div class="card-h"><h3>Bütçe tablosu</h3><span class="hint">Yıllık tutarı yazın, otomatik kaydedilir. “Olması gereken” = yıllık bütçe × geçen ay / 12</span></div><div class="tbl-wrap"><table class="t dense"><thead><tr><th>Kategori</th><th class="r">Yıllık bütçe</th><th class="r">Aylık</th><th class="r">Bugüne kadar olması gereken</th><th class="r">Gerçekleşen</th><th class="r">Fark</th><th>Kullanım</th></tr></thead><tbody>
     <tr class="grp"><td colspan="7" style="background:#e3f3ea;color:#1f6b46">GELİRLER</td></tr>${G.rows}<tr class="tot"><td>Toplam gelir</td><td class="r">${fmt(G.tb)}</td><td></td><td></td><td class="r">${fmt(G.ta)}</td><td></td><td></td></tr>
-    <tr class="grp"><td colspan="7" style="background:#fbeae2;color:#9a3f17">GİDERLER</td></tr>${C.rows}<tr class="tot"><td>Toplam gider</td><td class="r">${fmt(C.tb)}</td><td></td><td></td><td class="r">${fmt(C.ta)}</td><td></td><td></td></tr>
+    <tr class="grp"><td colspan="7" style="background:#fde8e7;color:#a61f1b">GİDERLER</td></tr>${C.rows}<tr class="tot"><td>Toplam gider</td><td class="r">${fmt(C.tb)}</td><td></td><td></td><td class="r">${fmt(C.ta)}</td><td></td><td></td></tr>
   </tbody></table></div></div>`;
   $$('.bud').forEach(i=>i.onchange=()=>{const v=parseNum(i.value);if(v)B[i.dataset.id]=v;else delete B[i.dataset.id];save();route();});
 };
@@ -2909,8 +2909,9 @@ if(WEB){document.addEventListener('visibilitychange',()=>{if(!ME)return;if(docum
 
 /* ===================== Sürüm ve yenilikler =====================
    Yeni bir şey eklenince SURUM artırılır, YENILIK listesinin EN BAŞINA kayıt konur. y: herkes görür, a: yalnız yönetici görür. */
-const SURUM='1.3';
+const SURUM='1.4';
 const YENILIK=[
+ {v:'1.4',t:'2026-12-23',y:['Giderler artık turuncu yerine kırmızı görünüyor.','Telefonda Menü kutuları renkli, simgeler daha belirgin.']},
  {v:'1.3',t:'2026-12-23',y:['<b>Gelir gideri karşılıyor mu?</b> Raporlar bölümünde aylık ve yıllık gelir gider tablosu.','Bankaya yatan kiralar elle ya da Kira Takip yedeğinden eklenebiliyor.','Yeni sürüm çıkınca program haber veriyor ve nelerin değiştiğini gösteriyor.','30 dakika kullanılmayan cihazda oturum kapanıyor.'],a:['<b>Kullanıcılar</b> sekmesi: kullanıcı ekleme, erişim kayıtları ve kayıt geçmişi.']},
  {v:'1.2',t:'2026-12-23',y:['Telefon için yeni ana sayfa, alt menü ve üstte firma düğmeleri.','Beyaz zeminli yeni simge.']},
  {v:'1.1',t:'2026-12-22',y:['Program telefonda, tablette ve bilgisayarda internetten açılıyor.']}
