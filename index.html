@@ -1449,7 +1449,7 @@ PAGES['']=()=>{
   const cm=catMonth(y);const gRows=Object.entries(cm).filter(([k])=>cat(k).tur==='gider').map(([k,a])=>({l:catName(k),v:r2(sum(a))})).sort((a,b)=>b.v-a.v);
   const top=gRows.slice(0,8);if(gRows.length>8)top.push({l:'Diğer kalemler',v:r2(sum(gRows.slice(8),r=>r.v))});
   const iRows=Object.entries(cm).filter(([k])=>cat(k).tur==='gelir').map(([k,a])=>({l:catName(k),v:r2(sum(a))})).sort((a,b)=>b.v-a.v);
-  const td=todoItems();const recent=[...S.tx].sort((a,b)=>(b.tarih+(b.olusturma||'')).localeCompare(a.tarih+(a.olusturma||''))).slice(0,9);
+  const td=todoItems();const kpl=ortakKapali(),recent=S.tx.filter(t=>!kpl.has(t.id)).sort((a,b)=>(b.tarih+(b.olusturma||'')).localeCompare(a.tarih+(a.olusturma||''))).slice(0,9);
   let cum=0;
   $('#content').innerHTML=mobilOzet(T,mT,MONTHS[mi])+`
   <div class="grid k-ana ${hasKart()?'g5':'g4'}">
@@ -1482,7 +1482,7 @@ PAGES['']=()=>{
 const UI={sort:'asc',f:{m:'',tur:'',cat:'',acc:'',kisi:'',q:'',ref:''},lim:500,rep:'ozet',pTab:'bordro',kTab:'tablo',oK:null,pK:null,accSel:null};
 PAGES['islemler']=()=>{
   const f=UI.f,y=Y();const q=TRL(f.q);
-  let list=yTx(y).filter(t=>(!f.m||t.tarih.slice(5,7)===f.m)&&(!f.tur||t.tur===f.tur)&&(!f.cat||(f.cat.startsWith('g:')?(t.tur!=='transfer'&&('g:'+t.tur+':'+(cat(t.catId).grup||'Diğer'))===f.cat):(t.catId===f.cat||cat(t.catId).ustId===f.cat)))&&(!f.acc||t.hesapId===f.acc||t.hedefId===f.acc)&&(!f.kisi||t.kisiId===f.kisi)&&(!f.ref||(f.ref==='belgeli'?t.belge:f.ref==='belgesiz'?!t.belge&&t.tur!=='transfer':t.ref?.tip===f.ref)));
+  const kpl=ortakKapali();let list=yTx(y).filter(t=>!kpl.has(t.id)&&(!f.m||t.tarih.slice(5,7)===f.m)&&(!f.tur||t.tur===f.tur)&&(!f.cat||(f.cat.startsWith('g:')?(t.tur!=='transfer'&&('g:'+t.tur+':'+(cat(t.catId).grup||'Diğer'))===f.cat):(t.catId===f.cat||cat(t.catId).ustId===f.cat)))&&(!f.acc||t.hesapId===f.acc||t.hedefId===f.acc)&&(!f.kisi||t.kisiId===f.kisi)&&(!f.ref||(f.ref==='belgeli'?t.belge:f.ref==='belgesiz'?!t.belge&&t.tur!=='transfer':t.ref?.tip===f.ref)));
   if(q)list=list.filter(t=>TRL([t.aciklama,t.not,t.belgeNo,catName(t.catId),pName(t.kisiId),accName(t.hesapId),String(t.tutar).replace('.',','),fmt(t.tutar)].join(' ')).includes(q));
   const asc=UI.sort!=='desc';list.sort((a,b)=>{const r=a.tarih.localeCompare(b.tarih)||(a.olusturma||'').localeCompare(b.olusturma||'');return asc?r:-r;});
   const T=totals(list),kdvG=r2(sum(list.filter(t=>t.tur==='gelir'),kdvOf)),kdvC=r2(sum(list.filter(t=>t.tur==='gider'),kdvOf));
@@ -2249,9 +2249,13 @@ function ortakSync(){for(const o of S.ortaklar||[])for(const x of ortakKalem(o.i
   const gid=z=>{z.tur='gider';z.catId='c_ortak';},tr=z=>{z.tur='transfer';z.catId='';};
   if(x.kalan<=0.005)tr(t);else if(x.kalan>=t.tutar-0.005)gid(t);
   else{const k=deep(t);k.id=uid('t');delete k.belge;k.tutar=x.kalan;gid(k);t.tutar=r2(t.tutar-x.kalan);tr(t);S.tx.push(k);}}}
+/* Geri alınıp kapanmış ortak kayıtları (ödeme + iadesi) Gelir & Gider listesinde ve son işlemlerde görünmez; kasa hareketlerinde ve ortağın carisinde kalır.
+   Ortağın borcundan fazla verdiği para kapanmış sayılmaz: fazlayı karşılayan en yeni tahsilatlar görünmeye devam eder. */
+function ortakKapali(){const K=new Set();for(const o of S.ortaklar||[]){let f=-ortakBal(o.id);
+  for(const t of ortakTx(o.id).reverse()){if(t.tur!=='transfer')continue;if(t.hesapId===o.id&&f>0.005){f=r2(f-t.tutar);continue;}K.add(t.id);}}return K;}
 const ortakBekleyen=()=>ortakList().flatMap(o=>ortakAcik(o.id)).sort((a,b)=>a.tarih.localeCompare(b.tarih));
 function ortakBekKart(l,adli){if(!l.length)return '';
-  return `<div class="card" style="margin-top:14px"><div class="card-h"><h3>Geri alınmayı bekleyenler</h3><span class="hint">Parayı alınca “Aldım” deyin: kasaya geri eklenir, giderden ve buradan silinir</span></div><div class="tbl-wrap"><table class="t" id="ortB"><thead><tr><th>Tarih</th>${adli?'<th>Ortak</th>':''}<th>Ne için</th><th class="r">Kasadan eksilen</th><th class="acts"></th></tr></thead><tbody>
+  return `<div class="card" style="margin-top:14px"><div class="card-h"><h3>Geri alınmayı bekleyenler</h3><span class="hint">Aldım deyin: kasaya geri eklenir, giderden ve buradan silinir“Aldım” deyin: kasaya geri eklenir, giderden ve buradan silinir</span></div><div class="tbl-wrap"><table class="t" id="ortB"><thead><tr><th>Tarih</th>${adli?'<th>Ortak</th>':''}<th>Ne için</th><th class="r">Kasadan eksilen</th><th class="acts"></th></tr></thead><tbody>
   ${l.map(x=>`<tr><td>${x.tarih?dfmt(x.tarih):'—'}</td>${adli?`<td class="b">${esc(ortak(x.oid).ad)}</td>`:''}<td>${esc(x.ad)}</td><td class="r red b">−${tl(x.kalan)}</td><td class="acts"><button class="btn sm primary" data-act="ortakAldim" data-id="${x.id}" data-k="${x.oid}">${ic('check')}Aldım</button></td></tr>`).join('')}</tbody></table></div></div>`;}
 function ortakAldim(id,oid){const x=ortakAcik(oid).find(i=>i.id===id);if(!x){route();return;}
   const uy=a=>a&&a.aktif!==false&&a.tip!=='kart';const h=[S.accounts.find(a=>a.id===x.hesapId),S.accounts.find(a=>a.tip==='kasa'&&a.aktif!==false),S.accounts.find(a=>a.tip==='banka'&&a.aktif!==false)].find(uy);
@@ -2945,8 +2949,9 @@ if(WEB){document.addEventListener('visibilitychange',()=>{if(!ME)return;if(docum
 
 /* ===================== Sürüm ve yenilikler =====================
    Yeni bir şey eklenince SURUM artırılır, YENILIK listesinin EN BAŞINA kayıt konur. y: herkes görür, a: yalnız yönetici görür. */
-const SURUM='1.6';
+const SURUM='1.7';
 const YENILIK=[
+  {v:'1.7',t:'2026-12-23',y:['<b>Ortaklar:</b> geri alınan ("Aldım" denen) ödemeler ve iadeleri Gelir & Gider listesinde, çıktısında ve son işlemlerde artık görünmez. Ortağın carisinde ve kasa hareketlerinde durur.']},
  {v:'1.6',t:'2026-12-23',y:['<b>Notlarım:</b> Genel Bakış sayfasına kendi notlarınızı ekleyin. Her ay tekrarlanan notlar, yapıldı deyince ertesi ay yeniden gelir.','<b>Telefonda yeni menü:</b> üstte sık kullandığınız dört sayfa, altında sade liste.']},
  {v:'1.5',t:'2026-12-23',y:['Telefonda Menü simgeleri sadeleşti, göz yormuyor.']},
  {v:'1.4',t:'2026-12-23',y:['Giderler artık turuncu yerine kırmızı görünüyor.','Telefonda Menü kutuları renkli, simgeler daha belirgin.']},
