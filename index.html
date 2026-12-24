@@ -1936,12 +1936,13 @@ const maasFirmalar=(ad,k)=>FIRMS.list.flatMap(f=>(firmData(f.id)?.people||[]).fi
 function empKart(id){const p=person(id);if(!p)return;const k=curKey(),d=maasDurum(p,k),o=iznOzet(p),mf=maasFirmalar(p.ad,k),top=r2(sum(mf,x=>x.tutar)),kl=maasKalem(p,k).filter(x=>x.tutar);
   const s=(l,v)=>v?`<div><span>${l}</span><b>${v}</b></div>`:'',b=(a,i,l)=>`<button class="btn" data-act="${a}" data-id="${id}" data-k="${k}">${ic(i)}${l}</button>`,tel=String(p.tel||'').replace(/[^\d+]/g,'');
   const son=S.tx.filter(t=>t.tur==='gider'&&t.kisiId===id).sort((x,y)=>(y.tarih+(y.olusturma||'')).localeCompare(x.tarih+(x.olusturma||''))).slice(0,5);
-  openModal(p.ad,`${top?`<div class="small muted" style="text-align:center">Toplam aylık net maaş</div><div class="d-tut">${tl(top)}</div>`:''}<div class="d-list">${s('Görevi',esc(p.gorev||''))}${s('Durum',p.aktif===false?'Ayrıldı':o.simdi?`İzinde, ${dfmt(o.simdi.donus)} günü dönecek`:'Çalışıyor')}${s('Telefon',tel?`<a href="tel:${tel}">${esc(p.tel)}</a>`:'')}${s('TC kimlik no',esc(p.vno||''))}${s('Doğum tarihi',dfmt(p.dogum))}
+  openModal(p.ad,`<div class="d-list">${s('Görevi',esc(p.gorev||''))}${s('Durum',p.aktif===false?'Ayrıldı':o.simdi?`İzinde, ${dfmt(o.simdi.donus)} günü dönecek`:'Çalışıyor')}${s('Telefon',tel?`<a href="tel:${tel}">${esc(p.tel)}</a>`:'')}${s('TC kimlik no',esc(p.vno||''))}${s('Doğum tarihi',dfmt(p.dogum))}
     ${s('İşe giriş',p.giris?dfmt(p.giris)+(p.aktif===false||o.yok?'':` · ${iznKidem(o.ay)}`):'')}${s('İşten çıkış',dfmt(p.cikis))}
-    ${mf.length>1?mf.map(x=>s(esc(x.firma)+(x.tur?` · ${x.tur==='elden'?'elden':'resmi'}`:''),tl(x.tutar)+(x.oz?`<div class="kl">${x.oz}</div>`:''))).join(''):kl.length>1?kl.map(x=>s('— '+esc(x.ad),tl(x.tutar))).join(''):''}${s('Brüt maaş',+p.brut?tl(p.brut):'')}${s('Ödeme şekli',p.odemeTur?ODEME_TUR[p.odemeTur]:'')}${s('Ödeme hesabı',p.hesapId?esc(accName(p.hesapId)):'')}${s('Maaş günü',p.maasGunu?'Her ayın '+(+p.maasGunu)+'. günü':'Ay sonu')}${s('IBAN',esc(p.iban||''))}
+    ${s('Brüt maaş',+p.brut?tl(p.brut):'')}${s('Ödeme şekli',p.odemeTur?ODEME_TUR[p.odemeTur]:'')}${s('Ödeme hesabı',p.hesapId?esc(accName(p.hesapId)):'')}${s('Maaş günü',p.maasGunu?'Her ayın '+(+p.maasGunu)+'. günü':'Ay sonu')}${s('IBAN',esc(p.iban||''))}
     ${s(pLabel(k)+' maaşı'+(mf.length>1?' (bu firma)':''),d.net?(d.kalan>0.5?`<em class="red" style="font-style:normal">${tl(d.kalan)} kaldı</em>`:'<em class="green" style="font-style:normal">Ödendi</em>'):'')}${s('Kalan yıllık izin',p.aktif===false||o.yok?'':`<em class="${o.kalan<0?'red':''}" style="font-style:normal">${o.kalan} gün</em>`)}${s('Not',esc(p.not||''))}</div>
     <div class="d-btn">${b('iznAc','calendar','İzinleri')}${p.aktif===false?'':(d.kalan>0.5?b('maasPay','check','Maaşı öde'):'')+b('zamModal','chart','Zam / maaş değişikliği')}</div>
-    ${son.length?`<div class="b" style="margin:18px 0 6px">Son ödemeler</div><div class="d-list">${son.map(t=>`<div><span>${dfmt(t.tarih)} · ${esc(t.ref?REF_TIP[t.ref.tip]||'':catName(t.catId))}</span><b>${tl(t.tutar)}</b></div>`).join('')}</div>`:''}`,
+    ${son.length?`<div class="b" style="margin:18px 0 6px">Son ödemeler</div><div class="d-list">${son.map(t=>`<div><span>${dfmt(t.tarih)} · ${esc(t.ref?REF_TIP[t.ref.tip]||'':catName(t.catId))}</span><b>${tl(t.tutar)}</b></div>`).join('')}</div>`:''}
+    ${top?`<div class="b" style="margin:18px 0 6px">Maaş</div><div class="d-list">${mf.length>1?mf.map(x=>s(esc(x.firma)+(x.tur?` · ${x.tur==='elden'?'elden':'resmi'}`:''),tl(x.tutar)+(x.oz?`<div class="kl">${x.oz}</div>`:''))).join(''):kl.length>1?kl.map(x=>s('— '+esc(x.ad),tl(x.tutar))).join(''):''}${s('Toplam aylık net maaş',tl(top))}</div>`:''}`,
     `<button class="btn" data-act="closeModal">Kapat</button><button class="btn primary" data-act="editEmp" data-id="${id}">${ic('edit')}Düzenle</button>`,{noFocus:true});}
 /* Birden fazla firmadan ödenen maaşlar (resmi + elden) — çalışanlar ada göre eşleştirilir */
 const ODEME_TUR={resmi:'Resmi · bankadan',elden:'Elden · kasadan'};
@@ -3034,8 +3035,9 @@ if(WEB){document.addEventListener('visibilitychange',()=>{if(!ME)return;if(docum
 
 /* ===================== Sürüm ve yenilikler =====================
    Yeni bir şey eklenince SURUM artırılır, YENILIK listesinin EN BAŞINA kayıt konur. y: herkes görür, a: yalnız yönetici görür. */
-const SURUM='1.9';
+const SURUM='2.0';
 const YENILIK=[
+  {v:'2.0',t:'2026-12-24',y:['<b>Personel kartı:</b> toplam maaş ve dökümü kartın sonuna alındı.']},
   {v:'1.9',t:'2026-12-24',y:['<b>Ortaklar:</b> geri alınan ("Aldım" denen) ödemeler ve iadeleri Kasa & Banka hareketlerinde de artık görünmez. Bakiye değişmez, geçmişi ortağın carisinde durur.','<b>Personel kartı:</b> çalışanın toplam maaşı en üstte görünür. İki firmadan maaş alıyorsa firma firma dökümü de yazar.']},
   {v:'1.8',t:'2026-12-24',y:['<b>İzin takibi:</b> Personel & Maaş sayfasındaki İzinler sekmesinde hak edilen, kullanılan ve kalan izin günleri. İzin girince işe dönüş tarihi pazar ve resmi tatiller atlanarak hesaplanır.','<b>Personel bilgi kartı:</b> çalışanın adına basınca telefon, maaş, izin ve son ödemeleri tek pencerede açılır.']},
   {v:'1.7',t:'2026-12-23',y:['<b>Ortaklar:</b> geri alınan ("Aldım" denen) ödemeler ve iadeleri Gelir & Gider listesinde, çıktısında ve son işlemlerde artık görünmez. Ortağın carisinde ve kasa hareketlerinde durur.']},
