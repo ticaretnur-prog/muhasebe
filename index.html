@@ -1240,7 +1240,7 @@ function printLedger(src){
     rows+=`<tr class="lg-mh"><td colspan="${hasKdv?9:8}">${TRU(MONTHS[+mk-1])} ${y}<span>${ml.length} işlem</span></td></tr>`;
     ml.forEach(t=>{no++;
       const g=t.tur==='gelir'?t.tutar:0,c=t.tur==='gider'?t.tutar:0;bak=r2(bak+g-c);
-      const kisi=isOrtakTx(t)?ortakAd(t):pName(t.kisiId),tk=t.taksit?` <i class="lg-tk">Taksit ${t.taksit.no}/${t.taksit.top}</i>`:'';
+      const kisi=isOrtakTx(t)?ortakAd(t):pName(t.kisiId),tk=t.taksit?` <i class="lg-tk">Taksit ${t.taksit.no}/${t.taksit.top}</i>`:cariKalanAd(t)?` <i class="lg-tk">${cariKalanAd(t)}</i>`:'';
       const ac=acc(t.hesapId),pay={kasa:'Nakit',banka:'Banka',kart:'K. Kartı'}[ac.tip]||'';
       if(t.tur==='devir'){rows+=`<tr class="lg-tr"><td class="c">${no}</td><td>${dfmt(t.tarih)}</td><td><b>Kasa devri</b></td><td>${esc(t.aciklama||'Önceki aydan devir')} <i class="lg-tk">${fmt(t.tutar)} ₺ · gelire dahil değil</i></td><td class="lg-h">${esc(accName(t.hesapId))}</td>${hasKdv?'<td></td>':''}<td></td><td></td><td class="r lg-b">${fmt(bak)}</td></tr>`;return;}
       rows+=t.tur==='transfer'
@@ -1299,7 +1299,7 @@ function txAmt(t,accId){if(t.tur==='transfer'){if(accId)return t.hesapId===accId
   return t.tur==='gelir'||t.tur==='devir'?`<span class="green">+${tl(t.tutar)}</span>`:`<span class="red">−${tl(t.tutar)}</span>`;}
 function txDesc(t){const parts=[];if(t.tur==='transfer')parts.push(`${esc(accName(t.hesapId))} → ${esc(accName(t.hedefId))}`);
   const ks=t.tur==='gider'&&isOrtakTx(t)?'👤 '+ortakAd(t):pName(t.kisiId),k=ks?`<span class="muted"> · ${esc(ks)}</span>`:'';const r=t.ref?` <span class="tag gray">${REF_TIP[t.ref.tip]||''}${t.ref.donem?' '+pLabel(t.ref.donem):''}</span>`:'';
-  return `${esc(t.aciklama||(t.tur==='transfer'?'':catName(t.catId)))}${k}${r}${t.belge?`<span class="clip" data-act="viewBelge" data-id="${t.id}" title="${esc(t.belge.ad)}">📎 belge</span>`:''}${t.belgeNo?` <span class="muted small">#${esc(t.belgeNo)}</span>`:''}`;}
+  return `${esc(t.aciklama||(t.tur==='transfer'?'':catName(t.catId)))}${k}${r}${cariKalanAd(t)?` <a class="tag ${cariKalan(t)>0.005?'warn':'ok'}" href="#/cari/${t.kisiId}">${cariKalanAd(t)}</a>`:''}${t.belge?`<span class="clip" data-act="viewBelge" data-id="${t.id}" title="${esc(t.belge.ad)}">📎 belge</span>`:''}${t.belgeNo?` <span class="muted small">#${esc(t.belgeNo)}</span>`:''}`;}
 function txRowActs(t){return `<td class="acts">${t.tur==='gider'&&isOrtakTx(t)?`<button class="btn xs primary" data-act="ortakAldim" data-id="${t.id}" data-k="${t.hedefId}">Aldım</button>`:''}<button class="btn xs ghost" data-act="editTx" data-id="${t.id}" title="Düzenle">${ic('edit')}</button><button class="btn xs ghost" data-act="copyTx" data-id="${t.id}" title="Kopyala">${ic('copy')}</button>${t.tur==='gider'&&!t.ref&&!t.taksit&&!isOrtakTx(t)?`<button class="btn xs ghost" data-act="txTekrar" data-id="${t.id}" title="Her ay tekrarlanan yap — gelecek aylarda hatırlat">↻</button>`:t.ref?.tip==='plan'?`<a class="btn xs ghost" href="#/odemeler" title="Her ay tekrarlanan ödeme — Düzenli ödemelerde">↻✓</a>`:''}${t.ref?.tip==='kira'?`<button class="btn xs ghost" data-act="kiraMakbuz" data-id="${t.id}" title="Makbuz">${ic('receipt')}</button>`:''}<button class="btn xs ghost" data-act="delTx" data-id="${t.id}" title="Sil" style="color:var(--bad)">${ic('trash')}</button></td>`;}
 
 
@@ -1332,6 +1332,8 @@ function txForm(){const t=TXD;const isT=t.tur==='transfer';const kart=acc(t.hesa
     <label class="f">Belge / fatura no<input id="xBno" value="${esc(t.belgeNo)}"></label>
     ${!isT&&t.tur==='gider'&&!t._edit?`<label class="f" id="xTaksitL" style="${kart?'':'display:none'}">Taksit sayısı (kredi kartı)<select id="xTaksit">${[1,2,3,4,5,6,7,8,9,10,11,12,18,24].map(n=>`<option value="${n}">${n===1?'Tek çekim':n+' taksit'}</option>`).join('')}</select></label>`:'<div></div>'}
     ${t.ref?`<label class="f">Bağlı olduğu dönem (${REF_TIP[t.ref.tip]||''})<input type="month" id="xDonem" value="${t.ref.donem||''}"></label><div class="small muted" style="align-self:end">${t.ref.tip==='maas'||t.ref.tip==='avans'?`Maaş türü: <select id="xRefTip"><option value="maas" ${t.ref.tip==='maas'?'selected':''}>Maaş</option><option value="avans" ${t.ref.tip==='avans'?'selected':''}>Avans</option></select> · <a href="#" data-act="txUnref">bağlantıyı kaldır</a>`:`<a href="#" data-act="txUnref">Bağlantıyı kaldır</a>`}</div>`:''}
+    ${t.tur==='gider'&&!t._edit&&!t.ref?`<div class="full tekrar">${t.cari?'':`<label class="chk"><input type="checkbox" id="xBorc" ${t._borc?'checked':''}> <b>Borcumu parça parça ödüyorum</b> — kalanı sonra ödeyeceğim</label>
+      <div class="fgrid" id="xBorcF" style="margin-top:8px;display:none"><label class="f"><span id="xYeniL">Toplam borç (₺)</span><input id="xYeniB" class="num" inputmode="decimal" value="${numIn(t._yeniB)}" placeholder="0,00"></label><label class="f">Kalanı hatırlat (isteğe bağlı)<input type="date" id="xVade" value="${t._vade||''}"></label></div>`}<div class="small" id="xBorcT"></div></div>`:''}
     ${t.tur==='gider'&&!t._edit&&!t.ref?`<div class="full tekrar"><label class="chk"><input type="checkbox" id="xTekrar"> <b>↻ Her ay tekrarlanan gider</b> — gelecek aylarda aynı gün bana hatırlat</label><span class="small muted" id="xTekrarT"></span></div>`:''}
     <label class="f full">Not<textarea id="xNot" rows="2">${esc(t.not)}</textarea></label>
     <div class="full row small">${t.belge?`<span>📎 <a href="#" data-act="viewBelge" data-id="${t.id}">${esc(t.belge.ad)}</a></span><label class="chk"><input type="checkbox" id="xBelgeDel"> belgeyi kaldır</label>`:''}
@@ -1360,7 +1362,24 @@ function txMount(){const f=$('#xBelge');if(f)f.onchange=()=>{TXD._file=f.files[0
     box.innerHTML=`<div class="alert ${ob?'warn':'info'}" style="margin:0">${ic('alert')}<div><b>Kasa devri, girildiği ayın geliri olarak sayılır</b> ve kasa bakiyesine eklenir.<br>${ob?`Bu hesabın ${dfmt(dt)} öncesi bakiyesi zaten <b>${tl(ob)}</b>; program bunu her ay kendiliğinden devreder. Önceki ayları programa girdiyseniz bu kaydı eklemeyin, yoksa para iki kez sayılır.`:'Programa bu ay başlıyorsanız, önceki aydan kalan kasa tutarını buraya yazın. Sonraki aylarda devir otomatik yapılır.'}</div></div>`;};
   const xc=$('#xCat');if(xc){xc.addEventListener('change',()=>{if(xc.value==='c_devir'){const k=S.accounts.find(a=>a.tip==='kasa'&&a.aktif!==false);if(k&&$('#xAcc'))$('#xAcc').value=k.id;if(!$('#xAc').value)$('#xAc').value='Önceki aydan kasa devri';}dv();});$('#xAcc').addEventListener('change',dv);$('#xTarih').addEventListener('change',dv);dv();}
   const xt=$('#xTekrar');if(xt){const tt=()=>{const d=$('#xTarih').value||today();const g=+d.slice(8,10);$('#xTekrarT').innerHTML=xt.checked?`Düzenli ödemelere eklenecek: her ayın <b>${g}.</b> günü · ilk hatırlatma <b>${dfmt(addMonths(d,1))}</b> · tahmini tutar bu tutar. Hatırlatma ödeme gününden 7 gün önce ana sayfada çıkar.`:'';};xt.onchange=tt;$('#xTarih').addEventListener('change',tt);}
+  borcMount();
   $('#xTutar').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();txSave(false);}});}
+/* Gider penceresindeki "parça parça ödüyorum" kutusu: borcun tamamı S.cari'ye yazılır, bu ödeme t.cari olur. Kalan = eski borç + yeni borç − bu ödeme */
+const borcKisi=ad=>S.people.find(x=>TRL(x.ad)===TRL(String(ad||'').trim()));
+function borcMount(){const el=$('#xBorcT');if(!el)return;const bx=$('#xBorc'),tk=$('#xTekrar');
+  const h=()=>{const p=borcKisi($('#xKisi').value),bak=p?cariInfo(p).bakiye:0,od=r2(parseNum($('#xTutar').value)),on=bx?bx.checked:true;
+    if(bx){$('#xBorcF').style.display=on?'':'none';$('#xYeniL').textContent=bak>0.005?'Yeni borç eklenecekse (₺)':'Toplam borç (₺)';}
+    if(!on){el.innerHTML=bak>0.005?`<b>${esc(p.ad)}</b> için kayıtlı <b class="red">${tl(bak)}</b> borcunuz var. Bu ödeme o borçtan düşülecekse kutuyu işaretleyin.`:'';return;}
+    const y=bx?r2(parseNum($('#xYeniB').value)):0,k=r2(bak+y-od);
+    el.innerHTML=bak<=0.005&&!y?(bx?'Üstteki <b>Tutar</b> kutusuna şimdi ödediğinizi, buraya borcun tamamını yazın. Şimdi hiç ödemiyorsanız Tutar boş kalsın.':''):
+      `${Math.abs(bak)>0.005?`Kayıtlı ${bak>0?'borç':'avans'} ${tl(Math.abs(bak))}${y?` · yeni borç ${tl(y)}`:''}`:`Borç ${tl(y)}`} · şimdi ödenen ${tl(od)} · ${k<-0.005?`<b class="green">${tl(-k)} fazla ödeme</b>`:`<b class="${k>0.005?'red':'green'}">kalan ${tl(k)}</b>`}`;};
+  for(const s of ['#xKisi','#xTutar','#xYeniB'])$(s)?.addEventListener('input',h);$('#xKisi').addEventListener('change',h);
+  if(bx)bx.onchange=()=>{if(bx.checked&&tk?.checked){tk.checked=false;tk.onchange();}h();if(bx.checked)$($('#xKisi').value?'#xYeniB':'#xKisi').focus();};
+  if(bx&&tk)tk.addEventListener('change',()=>{if(tk.checked&&bx.checked){bx.checked=false;h();}});h();}
+/* Bir cari ödemeden sonra kalan borç (cari ödeme değilse null) */
+function cariKalan(t){const p=t.tur==='gider'&&t.cari&&person(t.kisiId);if(!p)return null;const I=cariInfo(p),L=I.ps.slice().sort((a,b)=>a.tarih.localeCompare(b.tarih)),i=L.findIndex(x=>x.id===t.id);
+  return r2(I.ac+sum(I.ds.filter(d=>d.tarih<=t.tarih),d=>d.tutar)-sum(L.slice(0,i+1),x=>x.tutar));}
+const cariKalanAd=t=>{const k=cariKalan(t);return k==null?'':k>0.005?'Kalan borç '+tl(k):k<-0.005?'':'Borç kapandı';};
 /* Bir giderden aylık tekrarlanan (düzenli) ödeme oluşturur; bu işlem o ayın ödemesi sayılır */
 function planFromTx(t){const k=t.tarih.slice(0,7);const ad=(t.aciklama||catName(t.catId)).replace(/\s*[—-]\s*(Ocak|Şubat|Mart|Nisan|Mayıs|Haziran|Temmuz|Ağustos|Eylül|Ekim|Kasım|Aralık)\s+\d{4}\s*$/i,'').trim();
   const pl={id:uid('pl'),ad,catId:t.catId,hesapId:t.hesapId,gun:+t.tarih.slice(8,10)||1,aylar:[1,2,3,4,5,6,7,8,9,10,11,12],tutar:t.tutar,kisiId:t.kisiId||'',baslangic:k,aktif:true,not:'Giderden tekrarlanan olarak oluşturuldu'};
@@ -1370,18 +1389,27 @@ function txRead(){const t=TXD;
   if(t.tur==='transfer'){t.hesapId=$('#xFrom').value;t.hedefId=$('#xTo').value;t.catId='';t.kdvOran=0;t._kisi='';}
   else{t.catId=$('#xCat').value;t.hesapId=$('#xAcc').value;t.kdvOran=+$('#xKdv').value;t._kisi=$('#xKisi').value.trim();t.hedefId='';}
   if(t.ref&&$('#xDonem'))t.ref.donem=$('#xDonem').value||t.ref.donem;if(t.ref&&$('#xRefTip'))t.ref.tip=$('#xRefTip').value;
-  t._taksit=+($('#xTaksit')?.value||1);t._belgeDel=!!$('#xBelgeDel')?.checked;t._tekrar=!!$('#xTekrar')?.checked;}
+  t._taksit=+($('#xTaksit')?.value||1);t._belgeDel=!!$('#xBelgeDel')?.checked;t._tekrar=!!$('#xTekrar')?.checked;
+  t._borc=!!$('#xBorc')?.checked;t._yeniB=r2(parseNum($('#xYeniB')?.value));t._vade=$('#xVade')?.value||'';}
 async function txSave(again){
-  txRead();const t=TXD;
-  if(!(t.tutar>0)){toast('Tutarı girin');$('#xTutar').focus();return;}
+  txRead();const t=TXD,borc=t._borc&&t.tur==='gider'&&!t._edit&&!t.ref,yeniB=borc?t._yeniB:0,vade=t._vade;
+  if(borc){const p=borcKisi(t._kisi),bak=p?cariInfo(p).bakiye:0;
+    if(!t._kisi){toast('Kime borçlu olduğunuzu Kişi / Firma kutusuna yazın');$('#xKisi').focus();return;}
+    if(yeniB<0||(!(yeniB>0)&&!(bak>0.005))){toast('Toplam borcu yazın');$('#xYeniB').focus();return;}
+    if(bak<=0.005&&t.tutar>yeniB){toast('Ödenen tutar toplam borçtan büyük olamaz');$('#xYeniB').focus();return;}
+    if(!(t.tutar>0)&&yeniB>0&&t._file){toast('Belge, ödeme yazınca eklenir. Tutarı girin ya da belgeyi sonra ekleyin');return;}}
+  if(!(t.tutar>0)&&!yeniB){toast('Tutarı girin');$('#xTutar').focus();return;}
   if(t.tur==='transfer'){if(!t.hesapId||!t.hedefId||t.hesapId===t.hedefId){toast('Farklı iki hesap seçin');return;}}
   else{if(!t.catId||t.catId==='__new'){toast(t.catId==='__new'?'Önce yeni kategoriyi ekleyin veya listeden seçin':'Kategori seçin');return;}if(!t.hesapId){toast('Hesap seçin');return;}}
   if(t._kisi!==undefined)t.kisiId=t._kisi?findOrCreatePerson(t._kisi):'';
+  if(borc){const p=person(t.kisiId);p.cari=true;if(!p.cariKat)p.cariKat=t.catId;t.cari=true;
+    if(yeniB>0)S.cari.push({id:uid('cb'),kisiId:p.id,tarih:t.tarih,tutar:yeniB,aciklama:t.aciklama,belgeNo:t.belgeNo,vade});
+    if(!(t.tutar>0)){save();closeModal();toast('Borç yazıldı · kalan '+tl(cariInfo(p).bakiye));if(again)txModal(null,{tur:t.tur,tarih:t.tarih,hesapId:t.hesapId,catId:t.catId});route();return;}}
   const file=t._file,del=t._belgeDel,taksit=t._taksit||1,edit=t._edit,tekrar=t._tekrar&&t.tur==='gider'&&!edit&&!t.ref;
-  for(const k of ['_edit','_file','_kisi','_taksit','_belgeDel','_tekrar'])delete t[k];
+  for(const k of ['_edit','_file','_kisi','_taksit','_belgeDel','_tekrar','_borc','_yeniB','_vade'])delete t[k];
   let yeniPlan=null;if(tekrar&&taksit<=1)yeniPlan=planFromTx(t);
   /* Bu ay ödenmemiş bir düzenli ödemeyle (KDV, SGK…) aynı kategorideyse ona bağla */
-  let bagli=null;if(!edit&&!t.ref&&t.tur==='gider'&&taksit<=1){const k=t.tarih.slice(0,7);bagli=S.plans.find(pl=>pl.catId&&pl.catId===t.catId&&planDurum(pl,k).var&&!planDurum(pl,k).odendi)||null;if(bagli)t.ref={tip:'plan',id:bagli.id,donem:k};}
+  let bagli=null;if(!edit&&!t.ref&&!borc&&t.tur==='gider'&&taksit<=1){const k=t.tarih.slice(0,7);bagli=S.plans.find(pl=>pl.catId&&pl.catId===t.catId&&planDurum(pl,k).var&&!planDurum(pl,k).odendi)||null;if(bagli)t.ref={tip:'plan',id:bagli.id,donem:k};}
   if(!t.ref)delete t.ref;
   if(edit){const i=S.tx.findIndex(x=>x.id===t.id);const old=S.tx[i];if(del&&old.belge){await removeBelge(old);delete t.belge;}
     if(file){if(old.belge)await removeBelge(old);await storeBelge(t,file);}S.tx[i]=t;}
@@ -1389,7 +1417,7 @@ async function txSave(again){
     for(let i=0;i<taksit;i++){const n=deep(t);n.id=uid('t');n.tarih=addMonths(t.tarih,i);n.tutar=i===taksit-1?r2(t.tutar-per*(taksit-1)):per;n.aciklama=(t.aciklama||catName(t.catId))+` (Taksit ${i+1}/${taksit})`;n.taksit={grp,no:i+1,top:taksit,toplam:t.tutar};
       if(file&&i===0)await storeBelge(n,file);S.tx.push(n);}}
   else{t.id=uid('t');t.olusturma=new Date().toISOString();if(file)await storeBelge(t,file);S.tx.push(t);}
-  save();toast(edit?'İşlem güncellendi':taksit>1?taksit+' taksit eklendi':yeniPlan?`Kaydedildi · ↻ her ayın ${yeniPlan.gun}. günü hatırlatılacak`:bagli?`Kaydedildi · ${bagli.ad} (${pLabel(t.ref.donem)}) ödendi olarak işaretlendi ✓`:'İşlem kaydedildi');
+  save();toast(edit?'İşlem güncellendi':taksit>1?taksit+' taksit eklendi':yeniPlan?`Kaydedildi · ↻ her ayın ${yeniPlan.gun}. günü hatırlatılacak`:bagli?`Kaydedildi · ${bagli.ad} (${pLabel(t.ref.donem)}) ödendi olarak işaretlendi ✓`:borc?'Kaydedildi · '+(cariInfo(person(t.kisiId)).bakiye>0.005?'kalan borç '+tl(cariInfo(person(t.kisiId)).bakiye):'borç kapandı'):'İşlem kaydedildi');
   if(again){const keep={tur:t.tur,tarih:t.tarih,hesapId:t.hesapId,catId:t.catId};closeModal();txModal(null,keep);}else{closeModal();}
   route();
 }
@@ -2863,7 +2891,7 @@ function ctxModal(){const ys=[...$('#yearSel').options].map(o=>+o.value||+o.text
 /* Telefonda ana sayfa: bakiye, kısayollar, son işlemler */
 const satirBaslik=t=>t.tur==='transfer'?(isOrtakTx(t)?(ortak(t.hedefId)?'Ortak adına ödeme':'Ortaktan geri alınan'):acc(t.hedefId).tip==='kart'?'Kart borcu ödemesi':'Hesaplar arası transfer'):catName(t.catId);
 function satirIslem(t){const y=t.tur==='gelir'||t.tur==='devir'?'gelir':t.tur==='gider'?'gider':'transfer';
-  return `<button class="m-tx" data-act="txDetay" data-id="${t.id}"><i class="${y}">${ic(y==='gelir'?'plus':y==='gider'?'minus':'swap')}</i><span class="grow"><b>${esc(satirBaslik(t))}</b><small>${dfmt(t.tarih)}${t.aciklama?' · '+esc(t.aciklama):''}</small></span><span class="tut">${txAmt(t)}</span></button>`;}
+  return `<button class="m-tx" data-act="txDetay" data-id="${t.id}"><i class="${y}">${ic(y==='gelir'?'plus':y==='gider'?'minus':'swap')}</i><span class="grow"><b>${esc(satirBaslik(t))}</b><small>${dfmt(t.tarih)}${t.aciklama?' · '+esc(t.aciklama):''}${cariKalanAd(t)?' · '+cariKalanAd(t):''}</small></span><span class="tut">${txAmt(t)}</span></button>`;}
 function mobilOzet(T,mT,ay){const hs=S.accounts.filter(a=>a.tip!=='kart'&&a.aktif!==false),kb=hasKart()?kartBorc():0;const k=(a,i,l,c='')=>`<button data-act="hizliSec" data-a="${a}"><i class="${c}">${ic(i)}</i>${l}</button>`;
   return `<div class="m-home"><section class="m-hero"><div class="l">Kasa ve bankadaki paranız</div><div class="v">${tl(liquid())}</div>
     <div class="m-hes">${hs.map(a=>`<button data-act="go" data-href="#/hesaplar/${a.id}"><span>${esc(a.ad)}</span><b>${tl(accBalance(a.id,today()))}</b></button>`).join('')}${hasKart()?`<button data-act="go" data-href="#/kartlar"><span>Kredi kartı borcu</span><b class="borc">${tl(kb)}</b></button>`:''}</div></section>
@@ -2872,8 +2900,8 @@ function mobilOzet(T,mT,ay){const hs=S.accounts.filter(a=>a.tip!=='kart'&&a.akti
 const mobilSon=L=>`<section class="card m-son"><div class="card-h"><h3>Son işlemler</h3><a class="small" href="#/islemler">Tümü →</a></div>${L.length?L.slice(0,6).map(satirIslem).join(''):'<div class="empty">Henüz işlem yok. Alttaki ＋ düğmesiyle ilk kaydınızı girin.</div>'}</section>`;
 /* Bir işleme dokununca açılan ayrıntı */
 function txDetay(id){const t=S.tx.find(x=>x.id===id);if(!t)return;const s=(l,v)=>v?`<div><span>${l}</span><b>${v}</b></div>`:'';const b=(a,i,l,x='')=>`<button class="btn" data-act="${a}" data-id="${id}" ${x}>${ic(i)}${l}</button>`;
-  openModal(satirBaslik(t),`<div class="d-tut">${txAmt(t)}</div><div class="d-list">${s('Tarih',dfmt(t.tarih))}${s('Açıklama',esc(t.aciklama||''))}${s('Hesap',txHesap(t))}${s('Kişi / firma',esc(pName(t.kisiId)||''))}${t.tur==='transfer'?'':s('Ana kategori',esc(cat(t.catId).grup||''))}${s('KDV',kdvOf(t)?tl(kdvOf(t)):'')}${s('Belge no',esc(t.belgeNo||''))}${s('Not',esc(t.not||''))}</div>
-    <div class="d-btn">${t.tur==='gider'&&isOrtakTx(t)?b('ortakAldim','check','Parayı aldım',`data-k="${t.hedefId}"`):''}${t.belge?b('viewBelge','clip','Belgeyi aç'):''}${b('copyTx','copy','Kopyala')}${t.tur==='gider'&&!t.ref&&!t.taksit&&!isOrtakTx(t)?b('txTekrar','calendar','Her ay tekrarla'):''}${t.ref?.tip==='kira'?b('kiraMakbuz','receipt','Makbuz'):''}</div>`,
+  openModal(satirBaslik(t),`<div class="d-tut">${txAmt(t)}</div><div class="d-list">${s('Tarih',dfmt(t.tarih))}${s('Açıklama',esc(t.aciklama||''))}${s('Hesap',txHesap(t))}${s('Kişi / firma',esc(pName(t.kisiId)||''))}${s('Bu ödemeden sonra',cariKalanAd(t))}${t.tur==='transfer'?'':s('Ana kategori',esc(cat(t.catId).grup||''))}${s('KDV',kdvOf(t)?tl(kdvOf(t)):'')}${s('Belge no',esc(t.belgeNo||''))}${s('Not',esc(t.not||''))}</div>
+    <div class="d-btn">${t.tur==='gider'&&isOrtakTx(t)?b('ortakAldim','check','Parayı aldım',`data-k="${t.hedefId}"`):''}${t.tur==='gider'&&t.cari&&person(t.kisiId)&&cariInfo(person(t.kisiId)).bakiye>0.005?`<button class="btn" data-act="cariOde" data-id="${t.kisiId}">${ic('cash')}Kalanı öde</button>`:''}${t.belge?b('viewBelge','clip','Belgeyi aç'):''}${b('copyTx','copy','Kopyala')}${t.tur==='gider'&&!t.ref&&!t.taksit&&!isOrtakTx(t)?b('txTekrar','calendar','Her ay tekrarla'):''}${t.ref?.tip==='kira'?b('kiraMakbuz','receipt','Makbuz'):''}</div>`,
     `<button class="btn danger" data-act="delTx" data-id="${id}">${ic('trash')}Sil</button><button class="btn primary" data-act="editTx" data-id="${id}">${ic('edit')}Düzenle</button>`,{noFocus:true});}
 document.addEventListener('click',e=>{const r=e.target.closest('#txTable tr[data-tx]');if(r&&matchMedia('(max-width:699px)').matches&&!e.target.closest('[data-act],a,button'))txDetay(r.dataset.tx);});
 const filtreSay=()=>Object.entries(UI.f).filter(([k,v])=>k!=='q'&&v).length;
@@ -3047,8 +3075,9 @@ if(WEB){document.addEventListener('visibilitychange',()=>{if(!ME)return;if(docum
 
 /* ===================== Sürüm ve yenilikler =====================
    Yeni bir şey eklenince SURUM artırılır, YENILIK listesinin EN BAŞINA kayıt konur. y: herkes görür, a: yalnız yönetici görür. */
-const SURUM='2.1';
+const SURUM='2.2';
 const YENILIK=[
+  {v:'2.2',t:'2026-12-25',y:['<b>Parça parça ödenen borç:</b> gider eklerken "Borcumu parça parça ödüyorum" kutusunu işaretleyip borcun tamamını yazın. Ödedikçe düşer, kalan her ödemenin yanında ve Cari Hesaplar sayfasında görünür.']},
   {v:'2.1',t:'2026-12-24',y:['<b>İzinler 2027 ile başlıyor:</b> her çalışan için yalnız 2026 devri (31.12.2026 günü kalan izin) yazılır. Sonrası bunun üstüne sayılır, eski yıllar karışmaz.']},
   {v:'2.0',t:'2026-12-24',y:['<b>Personel kartı:</b> toplam maaş ve dökümü kartın sonuna alındı.']},
   {v:'1.9',t:'2026-12-24',y:['<b>Ortaklar:</b> geri alınan ("Aldım" denen) ödemeler ve iadeleri Kasa & Banka hareketlerinde de artık görünmez. Bakiye değişmez, geçmişi ortağın carisinde durur.','<b>Personel kartı:</b> çalışanın toplam maaşı en üstte görünür. İki firmadan maaş alıyorsa firma firma dökümü de yazar.']},
