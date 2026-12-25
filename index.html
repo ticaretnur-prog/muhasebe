@@ -718,7 +718,7 @@ const firmLogo=()=>/(^|\s)4\s?k(\s|$)/i.test(S?.settings?.firma||'')?LOGO_4K:LOG
 let S=null,storageOK=true;
 const ACC_TIP={kasa:'Nakit Kasa',banka:'Banka Hesabı',kart:'Kredi Kartı'};
 const ACC_IC={kasa:'💵',banka:'🏦',kart:'💳',ortak:'👤'};
-const P_TIP={calisan:'Çalışan',kiraci:'Kiracı',musteri:'Müşteri',tedarikci:'Tedarikçi',mimar:'Mimar',kurum:'Kamu Kurumu',diger:'Diğer'};
+const P_TIP={calisan:'Çalışan',kiraci:'Kiracı',musteri:'Müşteri',tedarikci:'Tedarikçi',mimar:'Mimar',avukat:'Avukat',usta:'Usta',kurum:'Kamu Kurumu',diger:'Diğer'};
 const REF_TIP={maas:'Maaş',avans:'Avans',kira:'Kira',plan:'Düzenli ödeme'};
 const CAMI_CATS=[['c_cami_temizlik','Cami Temizlik (hizmet)'],['c_cami_malz','Cami Temizlik / Sarf Malzemesi'],['c_cami_bakim','Cami Bakım / Onarım'],['c_cami_elektrik','Cami Elektrik'],['c_cami_su','Cami Su'],['c_cami_isinma','Cami Doğalgaz / Isınma'],['c_cami_gorevli','Cami Görevli Ödemesi (imam, müezzin, kayyum)'],['c_cami_hali','Cami Halı / Döşeme / Tefriş'],['c_cami_ses','Cami Ses Sistemi / Teknik'],['c_cami_diger','Cami Diğer Giderler']];
 function seed(){
@@ -3075,8 +3075,9 @@ if(WEB){document.addEventListener('visibilitychange',()=>{if(!ME)return;if(docum
 
 /* ===================== Sürüm ve yenilikler =====================
    Yeni bir şey eklenince SURUM artırılır, YENILIK listesinin EN BAŞINA kayıt konur. y: herkes görür, a: yalnız yönetici görür. */
-const SURUM='2.3';
+const SURUM='2.4';
 const YENILIK=[
+  {v:'2.4',t:'2026-12-25',y:['<b>Kişi & Firmalar:</b> türlere Avukat ve Usta eklendi.']},
   {v:'2.3',t:'2026-12-25',y:['<b>Kişi & Firmalar:</b> türlere Mimar eklendi.']},
   {v:'2.2',t:'2026-12-25',y:['<b>Parça parça ödenen borç:</b> gider eklerken "Borcumu parça parça ödüyorum" kutusunu işaretleyip borcun tamamını yazın. Ödedikçe düşer, kalan her ödemenin yanında ve Cari Hesaplar sayfasında görünür.']},
   {v:'2.1',t:'2026-12-24',y:['<b>İzinler 2027 ile başlıyor:</b> her çalışan için yalnız 2026 devri (31.12.2026 günü kalan izin) yazılır. Sonrası bunun üstüne sayılır, eski yıllar karışmaz.']},
