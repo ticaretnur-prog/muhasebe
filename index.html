@@ -764,7 +764,7 @@ function load(){loadFirms();let raw=null;try{raw=DS.getItem(dKey());}catch(e){st
   try{S=raw?JSON.parse(raw):seed();}catch(e){S=seed();}
   if(migrate()||!raw)save(true);
   const fr=FIRMS.list.find(f=>f.id===FIRMS.aktif);if(fr&&fr.ad!==S.settings.firma){fr.ad=S.settings.firma;try{DS.setItem(FKEY,JSON.stringify(FIRMS));}catch(_){}}}
-function migrate(){let ch=false;const d=seed();if(!Array.isArray(S.disGelir))S.disGelir=[];if(!Array.isArray(S.notlar))S.notlar=[];if(!Array.isArray(S.musvedde))S.musvedde=[];if(!S.msYazi||typeof S.msYazi!=='object'||Array.isArray(S.msYazi))S.msYazi={};if(!Array.isArray(S.izinler))S.izinler=[];
+function migrate(){let ch=false;const d=seed();if(!Array.isArray(S.disGelir))S.disGelir=[];if(!Array.isArray(S.notlar))S.notlar=[];if(!Array.isArray(S.musvedde))S.musvedde=[];if(!S.msYazi||typeof S.msYazi!=='object'||Array.isArray(S.msYazi))S.msYazi={};if(!S.msKasa||typeof S.msKasa!=='object'||Array.isArray(S.msKasa))S.msKasa={};if(!Array.isArray(S.izinler))S.izinler=[];
   for(const k of ['cats','accounts','people','plans','tx'])if(!Array.isArray(S[k])){S[k]=d[k];ch=true;}
   if(!Array.isArray(S.cari)){S.cari=[];ch=true;}if(!Array.isArray(S.ortaklar)){S.ortaklar=[];ch=true;}if(S.ortaklar.length&&S.tx.some(t=>t.tur==='transfer'&&S.ortaklar.some(o=>o.id===t.hedefId)))ch=true;
   if(!S.budget){S.budget={};ch=true;}if(!S.settings){S.settings=d.settings;ch=true;}
@@ -2136,7 +2136,7 @@ function odSil(id){const p=odPlan(id);if(!p)return;const n=S.tx.some(t=>t.ref?.t
   confirmBox(`<b>${esc(p.ad)}</b> listeden silinsin mi?${n?'<br><span class="muted">Gelir &amp; Gider&rsquo;e yazılmış ödemesi silinmez.</span>':''}`,()=>{S.plans=S.plans.filter(x=>x.id!==id);S.tx.forEach(t=>{if(t.ref?.tip==='plan'&&t.ref.id===id)delete t.ref;});save();toast('Silindi');route();},'Sil',true);}
 
 /* ---------- Müsvedde: hesaplara karışmayan ödeme listesi ----------
-   S.musvedde: {id,ay,ad,ne,tutar,od,odAy,tekrar,seri,kay,fid,fad}; fad: programda olmayan, yalnız bu listeye yazılan firma adı S.msYazi: {'2027-01':'serbest yazı'}.
+   S.musvedde: {id,ay,ad,ne,tutar,od,odAy,tekrar,seri,kay,fid,fad}; fad: programda olmayan, yalnız bu listeye yazılan firma adı S.msYazi: {'2027-01':'serbest yazı'}; S.msKasa: {'2027-01':elle yazılan nakit}.
    Herkes görür, yazma yetkisi olan değiştirir. Gelir/gidere, kasaya ve raporlara girmez. */
 let msZ=0;
 /* Her ay tekrar: tekrar:true satırın sonraki ayları kaydedilmeden (sanal) türetilir; işaretlenince ya da düzenlenince
@@ -2171,7 +2171,9 @@ PAGES['musvedde']=a=>{const y=Y(),bu=curKey(),k=/^\d{4}-(0[1-9]|1[0-2])$/.test(a
   $('#content').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><button class="btn sm" data-act="go" data-href="#/musvedde/${keyAdd(k,-1)}">‹ ${pLabel(keyAdd(k,-1))}</button><b>${pLabel(k)}</b><button class="btn sm" data-act="go" data-href="#/musvedde/${keyAdd(k,1)}">${pLabel(keyAdd(k,1))} ›</button></div>
     <div class="card"><div class="card-h"><h3>Ödemeler</h3><b>${tl(T.t)}</b></div>${L.length?`<div class="od-oz"><span>Kalan <b>${tl(T.k)}</b></span><span>Ödenen <b class="green">${tl(T.o)}</b></span></div><div class="todo">${L.map(x=>`<div class="todo-i od ${x.od?'bitti':''}">${w?`<button class="od-k ${x.od?'on':''}" data-act="msOde" data-id="${esc(x.id)}" aria-label="${esc(x.ad)}: ${x.od?'işareti kaldır':'ödendi olarak işaretle'}">${x.od?ic('check'):''}</button>`:`<span class="od-k sade ${x.od?'on':''}">${x.od?ic('check'):''}</span>`}<div class="grow"><b>${esc(x.ad)}</b><small>${esc([x.ne,msFirma(x).some(p=>p.fid!==FIRMS.aktif)?msFirmaAd(x):'',x.ay<k?pLabel(x.ay)+' ayından kaldı':'',x.od?'Ödendi':''].filter(Boolean).map(s=>s+' · ').join(''))}${x.ay!==k?'':w?`<button class="ms-t ${x.tekrar?'on':''}" data-act="msTekrar" data-id="${esc(x.id)}" aria-pressed="${!!x.tekrar}" aria-label="${esc(x.ad)}: her ay tekrarla">↻ ${x.tekrar?'Her ay':'Tekrarla'}</button>`:x.tekrar?'Her ay':''}</small></div><b class="od-t">${+x.tutar?tl(x.tutar):'<span class="muted small">tutar yok</span>'}</b><button class="btn xs ghost" data-act="msDuz" data-id="${esc(x.id)}" aria-label="${esc(x.ad)} düzenle">${ic('edit')}</button></div>`).join('')}</div>`:`<div class="empty" style="padding:28px 20px"><b>Bu ay için bir şey yazılmadı.</b>${w?'<br>“Satır yaz” ile kişiyi, ne için olduğunu ve tutarı girin.':''}</div>`}</div>
     ${L.length&&(FIRMS.list.length>1||msBaska(L).length)?`<div class="card" id="msF" style="margin-top:14px"><div class="card-h"><h3>Firmalara göre toplam</h3></div><div class="todo">${msFirmaTop(L).map(f=>`<div class="todo-i od"><div class="grow"><b>${esc(f.ad)}</b><small>${esc(f.oz||'Hepsi ödendi')}${f.o&&f.oz?`<br>${tl(f.o)} ödendi, kalanı`:''}</small></div><b class="od-t">${tl(f.k)}</b></div>`).join('')}</div></div>`:''}
+    <div class="card" style="margin-top:14px"><div class="card-b"><label class="f">Şirket kasasındaki nakit (₺) <span class="muted">sayıp elle yazın, çıktının en altında görünür</span><input id="msN2" class="num" inputmode="decimal" placeholder="0,00" ${w?'':'readonly'} value="${S.msKasa[k]==null?'':fmt(S.msKasa[k])}"></label></div></div>
     <div class="card" style="margin-top:14px"><div class="card-h"><h3>Serbest yazı</h3><span class="small muted" id="msD" role="status"></span></div><div class="card-b"><textarea id="msY" ${w?'':'readonly'} rows="5" maxlength="5000" aria-label="Serbest yazı" style="width:100%;resize:vertical" ${w?'placeholder="Aklınızdakileri buraya yazın. Kendiliğinden kaydedilir."':''}>${esc(yz)}</textarea><label class="chk" style="margin-top:8px"><input type="checkbox" id="msC" ${UI.msC?'checked':''}> Çıktıya bu yazıyı da ekle</label></div></div>`;
+  if(w)$('#msN2').onchange=e=>{const s=e.target.value.trim(),v=r2(parseNum(s));if(s&&(!/\d/.test(s)||v<0)){toast('Tutarı rakamla yazın');e.target.value=S.msKasa[k]==null?'':fmt(S.msKasa[k]);return;}if(s)S.msKasa[k]=v;else delete S.msKasa[k];save();e.target.value=s?fmt(v):'';toast(s?'Kasadaki nakit kaydedildi':'Kasadaki nakit silindi');};
   $('#msC').onchange=e=>{UI.msC=e.target.checked;};
   const t=$('#msY'),kay=()=>{clearTimeout(msZ);msZ=0;if(!S)return;save();const d=$('#msD');if(d)d.textContent='Kaydedildi';};
   if(w){t.oninput=()=>{if(t.value)S.msYazi[k]=t.value;else delete S.msYazi[k];$('#msD').textContent='Yazılıyor…';clearTimeout(msZ);msZ=setTimeout(kay,600);};t.onblur=()=>{if(msZ)kay();};}};
@@ -2225,7 +2227,8 @@ function msBas(pdf){const k=UI.msK,L=msListe(k),T=msTop(L),yz=UI.msC?(S.msYazi[k
   const ad='Yapılacak Ödemeler';
   const h=`<div class="doc lg pro">${docHead(ad,[`Dönem: <b>${pLabel(k)}</b>`,`Tarih: ${dfmt(today())}`])}<div class="pro-body">${tablo('Ödenecek',L.filter(x=>!x.od),T.k,true)}${tablo('Ödendi',L.filter(x=>x.od),T.o)}
     ${F.length?`<div style="font-size:13px;font-weight:700;color:#132a40;margin:18px 0 6px">Firmalara göre toplam</div><table class="lg-t" style="font-size:12.5px"><thead><tr><th>Firma</th>${T.o?'<th class="r">Ödenen</th>':''}<th class="r">Ödenecek</th></tr></thead><tbody>${F.map(f=>`<tr><td><b>${esc(f.ad)}</b><div style="font-size:11px;color:#53606d;margin-top:2px">${esc(f.oz||'Hepsi ödendi')}</div></td>${T.o?`<td class="r">${tl(f.o)}</td>`:''}<td class="r"><b>${tl(f.k)}</b></td></tr>`).join('')}</tbody>${F.length>1?`<tfoot><tr><td>GENEL TOPLAM</td>${T.o?`<td class="r">${tl(T.o)}</td>`:''}<td class="r">${tl(T.k)}</td></tr></tfoot>`:''}</table>`:''}
-    ${yz?`<div style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;margin-top:16px">${esc(yz)}</div>`:''}</div></div>`;
+    ${yz?`<div style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;margin-top:16px">${esc(yz)}</div>`:''}
+    ${S.msKasa[k]==null?'':`<div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px;padding:9px 10px;border:1.5px solid #132a40;border-radius:4px;font-size:13.5px;font-weight:700;color:#132a40"><span>Şirket kasasındaki nakit</span><span>${tl(S.msKasa[k])}</span></div>`}</div></div>`;
   OUT=pdf?'pdf':'';try{printHTML(h,ad+' '+pLabel(k));}finally{OUT='';}}
 
 /* ---------- Vergi & Düzenli Ödemeler ---------- */
@@ -3248,8 +3251,9 @@ if(WEB){document.addEventListener('visibilitychange',()=>{if(!ME)return;if(docum
 
 /* ===================== Sürüm ve yenilikler =====================
    Yeni bir şey eklenince SURUM artırılır, YENILIK listesinin EN BAŞINA kayıt konur. y: herkes görür, a: yalnız yönetici görür. */
-const SURUM='3.5';
+const SURUM='3.6';
 const YENILIK=[
+  {v:'3.6',t:'2026-12-30',y:['<b>Müsvedde:</b> şirket kasasındaki nakit elle yazılır, çıktının en altında görünür.']},
   {v:'3.5',t:'2026-12-30',y:['Çıktının sonunda boş sayfa çıkması düzeltildi.','<b>Müsvedde:</b> ödeyecek firmaya programda olmayan bir ad da yazılabilir. Yalnız o listede görünür.']},
   {v:'3.4',t:'2026-12-30',y:['<b>Müsvedde:</b> çıktının en altında iki firmanın genel toplamı yazar.']},
   {v:'3.3',t:'2026-12-30',y:['<b>Müsvedde:</b> çıktıda her ödemenin yanında Ödensin ve Ödenmesin kutuları var, kalemle işaretlenir.','<b>Müsvedde:</b> firma toplamının altında içindeki ödemeler kısaca yazar. Örnek: 5 maaş ödemesi, KDV ödemesi.']},
