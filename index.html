@@ -2216,7 +2216,7 @@ function msBas(pdf){const k=UI.msK,L=msListe(k),T=msTop(L),yz=UI.msC?(S.msYazi[k
   const tablo=(b,l,top,on)=>l.length?`<div style="font-size:13px;font-weight:700;color:#132a40;margin:14px 0 6px">${b}</div><table class="lg-t" style="font-size:12.5px"><thead><tr><th style="width:26px">No</th><th>Kişi / konu</th><th>Ne için</th>${cf?'<th>Ödeyecek firma</th>':''}<th class="r">Tutar</th>${on?kb('Ödensin')+kb('Ödenmesin'):''}</tr></thead><tbody>${l.map((x,i)=>`<tr${on?' style="height:30px"':''}><td class="c">${i+1}</td><td><b>${esc(x.ad)}</b></td><td>${esc(x.ne||'')}${x.ay<k?` <span class="muted">(${pLabel(x.ay)} ayından)</span>`:''}</td>${cf?`<td>${esc(msFirmaAd(x))}</td>`:''}<td class="r">${+x.tutar?tl(x.tutar):'Belli değil'}</td>${on?ku+ku:''}</tr>`).join('')}</tbody><tfoot><tr><td colspan="${cs}">TOPLAM</td><td class="r">${tl(top)}</td>${on?'<td></td><td></td>':''}</tr></tfoot></table>`:'';
   const ad='Yapılacak Ödemeler';
   const h=`<div class="doc lg pro">${docHead(ad,[`Dönem: <b>${pLabel(k)}</b>`,`Tarih: ${dfmt(today())}`])}<div class="pro-body">${tablo('Ödenecek',L.filter(x=>!x.od),T.k,true)}${tablo('Ödendi',L.filter(x=>x.od),T.o)}
-    ${F.length?`<div style="font-size:13px;font-weight:700;color:#132a40;margin:18px 0 6px">Firmalara göre toplam</div><table class="lg-t" style="font-size:12.5px"><thead><tr><th>Firma</th>${T.o?'<th class="r">Ödenen</th>':''}<th class="r">Ödenecek</th></tr></thead><tbody>${F.map(f=>`<tr><td><b>${esc(f.ad)}</b><div style="font-size:11px;color:#53606d;margin-top:2px">${esc(f.oz||'Hepsi ödendi')}</div></td>${T.o?`<td class="r">${tl(f.o)}</td>`:''}<td class="r"><b>${tl(f.k)}</b></td></tr>`).join('')}</tbody></table>`:''}
+    ${F.length?`<div style="font-size:13px;font-weight:700;color:#132a40;margin:18px 0 6px">Firmalara göre toplam</div><table class="lg-t" style="font-size:12.5px"><thead><tr><th>Firma</th>${T.o?'<th class="r">Ödenen</th>':''}<th class="r">Ödenecek</th></tr></thead><tbody>${F.map(f=>`<tr><td><b>${esc(f.ad)}</b><div style="font-size:11px;color:#53606d;margin-top:2px">${esc(f.oz||'Hepsi ödendi')}</div></td>${T.o?`<td class="r">${tl(f.o)}</td>`:''}<td class="r"><b>${tl(f.k)}</b></td></tr>`).join('')}</tbody>${F.length>1?`<tfoot><tr><td>GENEL TOPLAM</td>${T.o?`<td class="r">${tl(T.o)}</td>`:''}<td class="r">${tl(T.k)}</td></tr></tfoot>`:''}</table>`:''}
     ${yz?`<div style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;margin-top:16px">${esc(yz)}</div>`:''}</div></div>`;
   OUT=pdf?'pdf':'';try{printHTML(h,ad+' '+pLabel(k));}finally{OUT='';}}
 
@@ -3240,8 +3240,9 @@ if(WEB){document.addEventListener('visibilitychange',()=>{if(!ME)return;if(docum
 
 /* ===================== Sürüm ve yenilikler =====================
    Yeni bir şey eklenince SURUM artırılır, YENILIK listesinin EN BAŞINA kayıt konur. y: herkes görür, a: yalnız yönetici görür. */
-const SURUM='3.3';
+const SURUM='3.4';
 const YENILIK=[
+  {v:'3.4',t:'2026-12-30',y:['<b>Müsvedde:</b> çıktının en altında iki firmanın genel toplamı yazar.']},
   {v:'3.3',t:'2026-12-30',y:['<b>Müsvedde:</b> çıktıda her ödemenin yanında Ödensin ve Ödenmesin kutuları var, kalemle işaretlenir.','<b>Müsvedde:</b> firma toplamının altında içindeki ödemeler kısaca yazar. Örnek: 5 maaş ödemesi, KDV ödemesi.']},
   {v:'3.2',t:'2026-12-30',y:['<b>Müsvedde:</b> listenin ve çıktının altında her firmanın ödeyeceği toplam yazar. Tekrarla düğmesi küçültüldü.']},
   {v:'3.1',t:'2026-12-30',y:['<b>Müsvedde:</b> satırdaki Tekrarla düğmesine basınca o ödeme sonraki aylarda da listede çıkar.']},
