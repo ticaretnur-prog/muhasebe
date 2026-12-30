@@ -141,9 +141,11 @@ table.t td.nm{white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:e
 .tchip.on{background:var(--ok-soft);border-color:#8fcca8;color:var(--ok);font-weight:600}
 .tchip span{color:var(--muted);font-size:11.5px}.tchip.paid span{color:var(--ok)}
 .newcat{border:1px dashed var(--brand);background:var(--brand-soft);border-radius:8px;padding:10px 12px;display:grid;gap:8px}
-#print-area img.pimg{display:block;width:210mm;height:296.6mm;page-break-after:always;break-after:page;margin:0}
-#print-area img.pimg.land{width:297mm;height:209.6mm}
-#print-area img.pimg:last-child{page-break-after:auto;break-after:auto}
+/* Ölçü yazıcının sayfasına göre: sabit mm verilirse alanı küçük yazıcıda taşar ve boş sayfa çıkar */
+#print-area .pimg-s{page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;overflow:hidden}
+#print-area .pimg-s:last-child{page-break-after:auto;break-after:auto}
+#print-area img.pimg{display:block;width:99.6%;height:auto;margin:0 auto}
+@supports not (-webkit-touch-callout:none){#print-area img.pimg{max-height:99.4vh;object-fit:contain;object-position:top center}}
 .tag.devir{background:#f6efe0;color:#7a5a17}
 .tag.transfer{background:#e8eff9;color:#285a9b}
 .alert{padding:11px 14px;border-radius:9px;font-size:13px;display:flex;gap:10px;align-items:center}
@@ -1125,7 +1127,7 @@ async function pvPrint(){
   if(pdfBusy)return;pdfBusy=true;toast('Yazdırmaya hazırlanıyor…');
   try{const r=await renderPages(PV.html);
     const st=document.createElement('style');st.id='pimgPage';st.textContent=`@media print{@page{size:A4 ${r.land?'landscape':'portrait'};margin:0}@page land{size:A4 landscape;margin:0}}`;document.head.appendChild(st);
-    $('#print-area').innerHTML=r.jpgs.map(s=>`<img class="pimg ${r.land?'land':''}" src="${s}" alt="">`).join('');
+    $('#print-area').innerHTML=r.jpgs.map(s=>`<div class="pimg-s"><img class="pimg" src="${s}" alt=""></div>`).join('');
     await Promise.all([...$$('#print-area img')].map(i=>i.decode?i.decode().catch(()=>{}):null));
     const t=document.title;document.title=PV.name;
     const done=()=>{document.title=t;st.remove();window.removeEventListener('afterprint',done);};window.addEventListener('afterprint',done);
@@ -1158,8 +1160,8 @@ async function renderPages(html){
     host.querySelectorAll('tr').forEach(tr=>cands.add(Math.round(Y1(tr))));
     const cs=[...cands].filter(v=>v>0).sort((a,b)=>a-b);
     const tables=[...host.querySelectorAll('table')].filter(tb=>tb.tHead).map(tb=>({h0:Y0(tb.tHead),h1:Y1(tb.tHead),b:Y1(tb.tFoot||tb)-1}));
-    const pages=[];let y=0;
-    while(y<H-2&&pages.length<500){
+    const pages=[],son=Math.max(0,...[...host.querySelectorAll('*')].filter(e=>!e.childElementCount&&e.getBoundingClientRect().height>0).map(Y1));let y=0; // son: yazının bittiği yer; altındaki boşluk için sayfa açılmaz
+    while(y<Math.min(H-2,son-1)&&pages.length<500){
       const tb=pages.length?tables.find(x=>y>=x.h1-1&&y<x.b):null;
       const hh=tb?tb.h1-tb.h0:0,lim=y+CH-hh;
       let end=cs.filter(v=>v>y+20&&v<=lim).pop();if(!end)end=Math.min(lim,H);
@@ -2134,7 +2136,7 @@ function odSil(id){const p=odPlan(id);if(!p)return;const n=S.tx.some(t=>t.ref?.t
   confirmBox(`<b>${esc(p.ad)}</b> listeden silinsin mi?${n?'<br><span class="muted">Gelir &amp; Gider&rsquo;e yazılmış ödemesi silinmez.</span>':''}`,()=>{S.plans=S.plans.filter(x=>x.id!==id);S.tx.forEach(t=>{if(t.ref?.tip==='plan'&&t.ref.id===id)delete t.ref;});save();toast('Silindi');route();},'Sil',true);}
 
 /* ---------- Müsvedde: hesaplara karışmayan ödeme listesi ----------
-   S.musvedde: {id,ay,ad,ne,tutar,od,odAy,tekrar,seri,kay,fid}; S.msYazi: {'2027-01':'serbest yazı'}.
+   S.musvedde: {id,ay,ad,ne,tutar,od,odAy,tekrar,seri,kay,fid,fad}; fad: programda olmayan, yalnız bu listeye yazılan firma adı S.msYazi: {'2027-01':'serbest yazı'}.
    Herkes görür, yazma yetkisi olan değiştirir. Gelir/gidere, kasaya ve raporlara girmez. */
 let msZ=0;
 /* Her ay tekrar: tekrar:true satırın sonraki ayları kaydedilmeden (sanal) türetilir; işaretlenince ya da düzenlenince
@@ -2150,8 +2152,10 @@ const msKoy=({sanal,...x})=>{const i=S.musvedde.findIndex(m=>m.id===x.id);if(i<0
 /* Ayın listesi; içinde bulunulan ayda önceki aylardan ödenmeyenler, ödendiği ayda da eski satırlar görünür */
 const msListe=k=>msHepsi(k).filter(x=>x.ay&&(x.ay===k||(x.od&&x.odAy===k)||(k===curKey()&&!x.od&&x.ay<k))).sort((a,b)=>!!a.od-!!b.od||a.ay.localeCompare(b.ay)||String(a.ad).localeCompare(String(b.ad),'tr'));
 /* Ödemeyi hangi firma yapacak: fid yazılıysa o, maaş satırıysa maaşı ödeyen firma(lar), değilse açık firma → [{fid,t}] */
-const msFad=id=>FIRMS.list.find(f=>f.id===id)?.ad||'Şirket';
-function msFirma(x){const t=+x.tutar||0;if(x.fid&&FIRMS.list.some(f=>f.id===x.fid))return [{fid:x.fid,t}];
+const msFad=id=>String(id).startsWith('~')?id.slice(1):FIRMS.list.find(f=>f.id===id)?.ad||'Şirket';
+/* O ay listede geçen başka firma adları (diğer aylarda ve programın kalanında görünmez) */
+const msBaska=L=>[...new Set(L.map(x=>x.fad).filter(Boolean))];
+function msFirma(x){const t=+x.tutar||0;if(x.fad)return [{fid:'~'+x.fad,t}];if(x.fid&&FIRMS.list.some(f=>f.id===x.fid))return [{fid:x.fid,t}];
   if(/^(Elden|Bankadan|Toplam) maaş$/.test(x.ne||'')){const P=msMaas(x.ad,x.ay).filter(p=>x.ne==='Toplam maaş'||p.el===(x.ne==='Elden maaş'));
     if(P.length){const n=sum(P,p=>p.net);let k=t;return P.map((p,i)=>{const v=i===P.length-1?r2(k):r2(t*p.net/n);k-=v;return {fid:p.fid,t:v};});}}
   return [{fid:FIRMS.aktif,t}];}
@@ -2159,14 +2163,14 @@ const msFirmaAd=x=>[...new Set(msFirma(x).map(p=>p.fid))].map(msFad).join(' + ')
 /* Firmanın ödeyeceklerinin kısa özeti: "5 maaş ödemesi, KDV ödemesi" */
 function msOzet(L){const M=new Map();for(const x of L){const ad=/^(Elden|Bankadan|Toplam) maaş$/.test(x.ne||'')?'maaş ödemesi':String(x.ne||x.ad).trim(),n=impN(ad),m=M.get(n);if(m)m.n++;else M.set(n,{ad,n:1});}
   const s=[...M.values()].sort((a,b)=>(b.ad==='maaş ödemesi')-(a.ad==='maaş ödemesi')).map(m=>m.n>1||m.ad==='maaş ödemesi'?m.n+' '+m.ad:m.ad).join(', ');return s;}
-const msFirmaTop=L=>FIRMS.list.map(f=>{const P=L.flatMap(x=>msFirma(x).filter(p=>p.fid===f.id).map(p=>({t:p.t,od:x.od,x})));return {ad:f.ad||'Şirket',n:P.length,oz:msOzet(P.filter(p=>!p.od).map(p=>p.x)),k:r2(sum(P.filter(p=>!p.od),p=>p.t)),o:r2(sum(P.filter(p=>p.od),p=>p.t))};}).filter(f=>f.n);
+const msFirmaTop=L=>[...FIRMS.list,...msBaska(L).map(a=>({id:'~'+a,ad:a}))].map(f=>{const P=L.flatMap(x=>msFirma(x).filter(p=>p.fid===f.id).map(p=>({t:p.t,od:x.od,x})));return {ad:f.ad||'Şirket',n:P.length,oz:msOzet(P.filter(p=>!p.od).map(p=>p.x)),k:r2(sum(P.filter(p=>!p.od),p=>p.t)),o:r2(sum(P.filter(p=>p.od),p=>p.t))};}).filter(f=>f.n);
 const msTop=L=>{const t=r2(sum(L,x=>+x.tutar||0)),o=r2(sum(L.filter(x=>x.od),x=>+x.tutar||0));return {t,o,k:r2(t-o)};};
 PAGES['musvedde']=a=>{const y=Y(),bu=curKey(),k=/^\d{4}-(0[1-9]|1[0-2])$/.test(a?.[0]||'')?a[0]:bu.startsWith(y+'-')?bu:y+(String(y)>bu.slice(0,4)?'-01':'-12');UI.msK=k;
   setTop('Müsvedde','Hesaplara, kasaya ve raporlara karışmayan ödeme listesi.',`<button class="btn primary" data-act="msYeni">${ic('plus')}Satır yaz</button><button class="btn" data-act="msBas">${ic('print')}Yazdır</button><button class="btn" data-act="msBas" data-pdf="1">${ic('dl')}PDF indir</button>`);
   const L=msListe(k),T=msTop(L),w=canEdit(),yz=S.msYazi[k]||'';
   $('#content').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><button class="btn sm" data-act="go" data-href="#/musvedde/${keyAdd(k,-1)}">‹ ${pLabel(keyAdd(k,-1))}</button><b>${pLabel(k)}</b><button class="btn sm" data-act="go" data-href="#/musvedde/${keyAdd(k,1)}">${pLabel(keyAdd(k,1))} ›</button></div>
-    <div class="card"><div class="card-h"><h3>Ödemeler</h3><b>${tl(T.t)}</b></div>${L.length?`<div class="od-oz"><span>Kalan <b>${tl(T.k)}</b></span><span>Ödenen <b class="green">${tl(T.o)}</b></span></div><div class="todo">${L.map(x=>`<div class="todo-i od ${x.od?'bitti':''}">${w?`<button class="od-k ${x.od?'on':''}" data-act="msOde" data-id="${esc(x.id)}" aria-label="${esc(x.ad)}: ${x.od?'işareti kaldır':'ödendi olarak işaretle'}">${x.od?ic('check'):''}</button>`:`<span class="od-k sade ${x.od?'on':''}">${x.od?ic('check'):''}</span>`}<div class="grow"><b>${esc(x.ad)}</b><small>${esc([x.ne,FIRMS.list.length>1&&msFirma(x).some(p=>p.fid!==FIRMS.aktif)?msFirmaAd(x):'',x.ay<k?pLabel(x.ay)+' ayından kaldı':'',x.od?'Ödendi':''].filter(Boolean).map(s=>s+' · ').join(''))}${x.ay!==k?'':w?`<button class="ms-t ${x.tekrar?'on':''}" data-act="msTekrar" data-id="${esc(x.id)}" aria-pressed="${!!x.tekrar}" aria-label="${esc(x.ad)}: her ay tekrarla">↻ ${x.tekrar?'Her ay':'Tekrarla'}</button>`:x.tekrar?'Her ay':''}</small></div><b class="od-t">${+x.tutar?tl(x.tutar):'<span class="muted small">tutar yok</span>'}</b><button class="btn xs ghost" data-act="msDuz" data-id="${esc(x.id)}" aria-label="${esc(x.ad)} düzenle">${ic('edit')}</button></div>`).join('')}</div>`:`<div class="empty" style="padding:28px 20px"><b>Bu ay için bir şey yazılmadı.</b>${w?'<br>“Satır yaz” ile kişiyi, ne için olduğunu ve tutarı girin.':''}</div>`}</div>
-    ${FIRMS.list.length>1&&L.length?`<div class="card" id="msF" style="margin-top:14px"><div class="card-h"><h3>Firmalara göre toplam</h3></div><div class="todo">${msFirmaTop(L).map(f=>`<div class="todo-i od"><div class="grow"><b>${esc(f.ad)}</b><small>${esc(f.oz||'Hepsi ödendi')}${f.o&&f.oz?`<br>${tl(f.o)} ödendi, kalanı`:''}</small></div><b class="od-t">${tl(f.k)}</b></div>`).join('')}</div></div>`:''}
+    <div class="card"><div class="card-h"><h3>Ödemeler</h3><b>${tl(T.t)}</b></div>${L.length?`<div class="od-oz"><span>Kalan <b>${tl(T.k)}</b></span><span>Ödenen <b class="green">${tl(T.o)}</b></span></div><div class="todo">${L.map(x=>`<div class="todo-i od ${x.od?'bitti':''}">${w?`<button class="od-k ${x.od?'on':''}" data-act="msOde" data-id="${esc(x.id)}" aria-label="${esc(x.ad)}: ${x.od?'işareti kaldır':'ödendi olarak işaretle'}">${x.od?ic('check'):''}</button>`:`<span class="od-k sade ${x.od?'on':''}">${x.od?ic('check'):''}</span>`}<div class="grow"><b>${esc(x.ad)}</b><small>${esc([x.ne,msFirma(x).some(p=>p.fid!==FIRMS.aktif)?msFirmaAd(x):'',x.ay<k?pLabel(x.ay)+' ayından kaldı':'',x.od?'Ödendi':''].filter(Boolean).map(s=>s+' · ').join(''))}${x.ay!==k?'':w?`<button class="ms-t ${x.tekrar?'on':''}" data-act="msTekrar" data-id="${esc(x.id)}" aria-pressed="${!!x.tekrar}" aria-label="${esc(x.ad)}: her ay tekrarla">↻ ${x.tekrar?'Her ay':'Tekrarla'}</button>`:x.tekrar?'Her ay':''}</small></div><b class="od-t">${+x.tutar?tl(x.tutar):'<span class="muted small">tutar yok</span>'}</b><button class="btn xs ghost" data-act="msDuz" data-id="${esc(x.id)}" aria-label="${esc(x.ad)} düzenle">${ic('edit')}</button></div>`).join('')}</div>`:`<div class="empty" style="padding:28px 20px"><b>Bu ay için bir şey yazılmadı.</b>${w?'<br>“Satır yaz” ile kişiyi, ne için olduğunu ve tutarı girin.':''}</div>`}</div>
+    ${L.length&&(FIRMS.list.length>1||msBaska(L).length)?`<div class="card" id="msF" style="margin-top:14px"><div class="card-h"><h3>Firmalara göre toplam</h3></div><div class="todo">${msFirmaTop(L).map(f=>`<div class="todo-i od"><div class="grow"><b>${esc(f.ad)}</b><small>${esc(f.oz||'Hepsi ödendi')}${f.o&&f.oz?`<br>${tl(f.o)} ödendi, kalanı`:''}</small></div><b class="od-t">${tl(f.k)}</b></div>`).join('')}</div></div>`:''}
     <div class="card" style="margin-top:14px"><div class="card-h"><h3>Serbest yazı</h3><span class="small muted" id="msD" role="status"></span></div><div class="card-b"><textarea id="msY" ${w?'':'readonly'} rows="5" maxlength="5000" aria-label="Serbest yazı" style="width:100%;resize:vertical" ${w?'placeholder="Aklınızdakileri buraya yazın. Kendiliğinden kaydedilir."':''}>${esc(yz)}</textarea><label class="chk" style="margin-top:8px"><input type="checkbox" id="msC" ${UI.msC?'checked':''}> Çıktıya bu yazıyı da ekle</label></div></div>`;
   $('#msC').onchange=e=>{UI.msC=e.target.checked;};
   const t=$('#msY'),kay=()=>{clearTimeout(msZ);msZ=0;if(!S)return;save();const d=$('#msD');if(d)d.textContent='Kaydedildi';};
@@ -2189,29 +2193,33 @@ function msModal(id){const x=id?msBul(id):null;if(id&&!x)return;const ay=x?.ay||
     <label class="f">Ne için?<input id="msN" maxlength="120" autocomplete="off" placeholder="Örn: İkramiye, tazminat" value="${esc(x?.ne||'')}"></label>
     <label class="f">Tutar (₺)<input id="msT" class="num" inputmode="decimal" placeholder="0,00" value="${numIn(x?.tutar)}"></label>
     <label class="f">Hangi ay?<input id="msM" type="month" value="${ay}" ${x?.seri?'disabled':''}></label>
-    <label class="f" ${FIRMS.list.length>1?'':'hidden'}>Hangi firmadan ödenecek?<select id="msG">${FIRMS.list.map(f=>`<option value="${f.id}">${esc(f.ad||'Şirket')}</option>`).join('')}<option value="">İki firmaya bölünür</option></select></label></div>`,
+    <label class="f">Hangi firmadan ödenecek?<select id="msG">${FIRMS.list.map(f=>`<option value="${f.id}">${esc(f.ad||'Şirket')}</option>`).join('')}${msBaska([...msListe(ay),...(x?[x]:[])]).map(a=>`<option value="${esc('~'+a)}">${esc(a)}</option>`).join('')}<option value="+">Başka firma yaz…</option><option value="">İki firmaya bölünür</option></select></label>
+    <label class="f full" id="msHL" hidden>Firmanın adı <span class="muted">yalnız bu listede görünür</span><input id="msH" maxlength="60" autocomplete="off"></label></div>`,
     `${x?`<button class="btn danger" style="margin-right:auto" data-act="msSil" data-id="${esc(x.id)}">Sil</button>`:''}<button class="btn" data-act="closeModal">Vazgeç</button><button class="btn primary" data-act="modalSave">Kaydet</button>`,
-    {...(x?{noFocus:true}:{focus:'#msA'}),mount:()=>{const A=$('#msA'),N=$('#msN'),T=$('#msT'),O=$('#msO'),G=$('#msG');const ilk=x?msFirma(x):[{fid:FIRMS.aktif}];G.value=ilk.length>1?'':ilk[0].fid;
+    {...(x?{noFocus:true}:{focus:'#msA'}),mount:()=>{const A=$('#msA'),N=$('#msN'),T=$('#msT'),O=$('#msO'),G=$('#msG');const ilk=x?msFirma(x):[{fid:FIRMS.aktif}];G.value=ilk.length>1?'':ilk[0].fid;let elle=false;
+        G.onchange=()=>{elle=true;$('#msHL').hidden=G.value!=='+';if(G.value==='+')$('#msH').focus();bol();};
         const bol=()=>{G.lastElementChild.hidden=!!G.value&&!sec.some(s=>s.cok);};
         const dolu=()=>(N.value.trim()||T.value.trim())&&!(oto&&N.value===oto.ne&&T.value===numIn(oto.t));
         const isaret=()=>{for(const b of O.querySelectorAll('[data-s]')){const s=sec[+b.dataset.s];b.classList.toggle('on',N.value===s.ne&&T.value===numIn(s.t));}};
-        const koy=s=>{oto=s;N.value=s?s.ne:'';T.value=s?numIn(s.t):'';G.value=s?s.fid:FIRMS.aktif;bol();isaret();};
+        const koy=s=>{oto=s;N.value=s?s.ne:'';T.value=s?numIn(s.t):'';if(!elle)G.value=s?s.fid:FIRMS.aktif;bol();isaret();};
         const ciz=()=>{const q=empN(A.value),tam=adlar.find(a=>empN(a.ad)===q),k=$('#msM').value||ay;sec=[];
           if(tam){const r=msSecenek(tam.ad,k);sec=r.L;O.innerHTML=sec.length?`<div class="small muted">${pLabel(k)} için ödenecek tutarlar. Birini seçin ya da kendiniz yazın.</div>${sec.map((s,i)=>`<button type="button" class="ms-s" data-s="${i}"><span><b>${s.ne}</b><small>${esc(s.alt)}</small></span><b>${tl(s.t)}</b></button>`).join('')}`:`<div class="small muted">${r.bitti?pLabel(k)+' maaşı ödenmiş. ':'Bu kişi için kayıtlı tutar yok. '}Tutarı kendiniz yazabilirsiniz.</div>`;isaret();return;}
           const L=q?adlar.filter(a=>empN(a.ad).includes(q)).slice(0,6):adlar.filter(a=>a.c).slice(0,8);
           O.innerHTML=L.length?`<div class="ms-a">${L.map(a=>`<button type="button" class="btn sm" data-ad="${esc(a.ad)}">${esc(a.ad)}</button>`).join('')}</div>`:'';};
         const kisi=()=>{ciz();if(x||dolu())return;koy(sec[0]||null);};
         A.oninput=kisi;$('#msM').onchange=kisi;N.oninput=T.oninput=isaret;
-        O.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ad!==undefined){A.value=b.dataset.ad;kisi();}else koy(sec[+b.dataset.s]);};ciz();bol();},
+        O.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ad!==undefined){A.value=b.dataset.ad;kisi();}else{elle=false;$('#msHL').hidden=true;koy(sec[+b.dataset.s]);}};ciz();bol();},
     save:()=>{const ad=$('#msA').value.trim(),tutar=r2(parseNum($('#msT').value)),a=$('#msM').value;if(!ad){toast('Kişiyi veya konuyu yazın');$('#msA').focus();return;}if(tutar<0){toast('Tutar eksi olamaz');return;}if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(a)){toast('Ayı seçin');return;}
-      const e=x&&msBul(x.id),ne=$('#msN').value.trim(),fid=$('#msG').value,cok=!fid&&!e?.seri&&msSecenek(ad,a).L.find(s=>s.cok&&s.ne===ne&&Math.abs(s.t-tutar)<0.01)?.cok;
+      const e=x&&msBul(x.id),ne=$('#msN').value.trim(),g=$('#msG').value,yazi=g==='+'?$('#msH').value.trim():g[0]==='~'?g.slice(1):'',ayni=yazi&&FIRMS.list.find(f=>empN(f.ad)===empN(yazi)),fad=ayni?'':(yazi&&msBaska(msListe(a)).find(b=>empN(b)===empN(yazi)))||yazi,fid=ayni?ayni.id:yazi?'':g;
+      if(g==='+'&&!yazi){toast('Firmanın adını yazın');$('#msH').focus();return;}
+      const cok=!fid&&!fad&&!e?.seri&&msSecenek(ad,a).L.find(s=>s.cok&&s.ne===ne&&Math.abs(s.t-tutar)<0.01)?.cok;
       if(cok){if(e)S.musvedde=S.musvedde.filter(m=>m.id!==e.id);for(const s of cok)msKoy({id:uid('m'),ay:a,ad,ne:s.ne,tutar:s.t,fid:s.fid,od:!!e?.od,odAy:e?.odAy||''});closeModal();toast('Elden ve banka ayrı satırlar olarak yazıldı');route();return;}
-      msKoy({id:x?.id||uid('m'),ay:a,ad,ne,tutar,fid,od:!!e?.od,odAy:e?.odAy||'',...(e?.seri?{seri:e.seri,tekrar:!!e.tekrar,kay:e.kay&&msKay({ad,ay:a,ne:$('#msN').value.trim(),tutar})}:{})});closeModal();toast('Kaydedildi');route();}});}
+      msKoy({id:x?.id||uid('m'),ay:a,ad,ne,tutar,fid,...(fad?{fad}:{}),od:!!e?.od,odAy:e?.odAy||'',...(e?.seri?{seri:e.seri,tekrar:!!e.tekrar,kay:e.kay&&msKay({ad,ay:a,ne:$('#msN').value.trim(),tutar})}:{})});closeModal();toast('Kaydedildi');route();}});}
 function msOde(id){const x=msBul(id);if(!x)return;msKoy({...x,od:!x.od,odAy:x.od?'':curKey()});route();}
 function msSil(id){const x=msBul(id);if(!x)return;confirmBox(`<b>${esc(x.ad)}</b> müsveddeden silinsin mi?${x.tekrar?'<br><span class="muted">Sonraki aylarda da görünmez. Önceki aylar kalır.</span>':''}`,()=>{if(x.seri)for(const m of S.musvedde)if(m.seri===x.seri&&m.ay<x.ay)m.tekrar=false;S.musvedde=S.musvedde.filter(m=>m.id!==id);save();toast('Silindi');route();},'Sil',true);}
 /* Çıktı: imza alanı olmayan, okunaklı ödeme listesi */
 function msBas(pdf){const k=UI.msK,L=msListe(k),T=msTop(L),yz=UI.msC?(S.msYazi[k]||'').trim():'';if(!L.length&&!yz){toast('Yazdırılacak bir şey yok');return;}
-  const cf=FIRMS.list.length>1,F=cf?msFirmaTop(L):[],cs=cf?4:3;
+  const cf=FIRMS.list.length>1||msBaska(L).length>0,F=cf?msFirmaTop(L):[],cs=cf?4:3;
   const ku='<td style="text-align:center;vertical-align:middle"><span style="display:inline-block;width:17px;height:17px;border:1.6px solid #132a40;border-radius:3px;background:#fff;vertical-align:middle"></span></td>',kb=s=>`<th style="width:66px;text-align:center">${s}</th>`;
   const tablo=(b,l,top,on)=>l.length?`<div style="font-size:13px;font-weight:700;color:#132a40;margin:14px 0 6px">${b}</div><table class="lg-t" style="font-size:12.5px"><thead><tr><th style="width:26px">No</th><th>Kişi / konu</th><th>Ne için</th>${cf?'<th>Ödeyecek firma</th>':''}<th class="r">Tutar</th>${on?kb('Ödensin')+kb('Ödenmesin'):''}</tr></thead><tbody>${l.map((x,i)=>`<tr${on?' style="height:30px"':''}><td class="c">${i+1}</td><td><b>${esc(x.ad)}</b></td><td>${esc(x.ne||'')}${x.ay<k?` <span class="muted">(${pLabel(x.ay)} ayından)</span>`:''}</td>${cf?`<td>${esc(msFirmaAd(x))}</td>`:''}<td class="r">${+x.tutar?tl(x.tutar):'Belli değil'}</td>${on?ku+ku:''}</tr>`).join('')}</tbody><tfoot><tr><td colspan="${cs}">TOPLAM</td><td class="r">${tl(top)}</td>${on?'<td></td><td></td>':''}</tr></tfoot></table>`:'';
   const ad='Yapılacak Ödemeler';
@@ -3240,8 +3248,9 @@ if(WEB){document.addEventListener('visibilitychange',()=>{if(!ME)return;if(docum
 
 /* ===================== Sürüm ve yenilikler =====================
    Yeni bir şey eklenince SURUM artırılır, YENILIK listesinin EN BAŞINA kayıt konur. y: herkes görür, a: yalnız yönetici görür. */
-const SURUM='3.4';
+const SURUM='3.5';
 const YENILIK=[
+  {v:'3.5',t:'2026-12-30',y:['Çıktının sonunda boş sayfa çıkması düzeltildi.','<b>Müsvedde:</b> ödeyecek firmaya programda olmayan bir ad da yazılabilir. Yalnız o listede görünür.']},
   {v:'3.4',t:'2026-12-30',y:['<b>Müsvedde:</b> çıktının en altında iki firmanın genel toplamı yazar.']},
   {v:'3.3',t:'2026-12-30',y:['<b>Müsvedde:</b> çıktıda her ödemenin yanında Ödensin ve Ödenmesin kutuları var, kalemle işaretlenir.','<b>Müsvedde:</b> firma toplamının altında içindeki ödemeler kısaca yazar. Örnek: 5 maaş ödemesi, KDV ödemesi.']},
   {v:'3.2',t:'2026-12-30',y:['<b>Müsvedde:</b> listenin ve çıktının altında her firmanın ödeyeceği toplam yazar. Tekrarla düğmesi küçültüldü.']},
