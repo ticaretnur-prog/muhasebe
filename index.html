@@ -760,7 +760,7 @@ function load(){loadFirms();let raw=null;try{raw=DS.getItem(dKey());}catch(e){st
   try{S=raw?JSON.parse(raw):seed();}catch(e){S=seed();}
   if(migrate()||!raw)save(true);
   const fr=FIRMS.list.find(f=>f.id===FIRMS.aktif);if(fr&&fr.ad!==S.settings.firma){fr.ad=S.settings.firma;try{DS.setItem(FKEY,JSON.stringify(FIRMS));}catch(_){}}}
-function migrate(){let ch=false;const d=seed();if(!Array.isArray(S.disGelir))S.disGelir=[];if(!Array.isArray(S.notlar))S.notlar=[];if(!Array.isArray(S.izinler))S.izinler=[];
+function migrate(){let ch=false;const d=seed();if(!Array.isArray(S.disGelir))S.disGelir=[];if(!Array.isArray(S.notlar))S.notlar=[];if(!Array.isArray(S.musvedde))S.musvedde=[];if(!S.msYazi||typeof S.msYazi!=='object'||Array.isArray(S.msYazi))S.msYazi={};if(!Array.isArray(S.izinler))S.izinler=[];
   for(const k of ['cats','accounts','people','plans','tx'])if(!Array.isArray(S[k])){S[k]=d[k];ch=true;}
   if(!Array.isArray(S.cari)){S.cari=[];ch=true;}if(!Array.isArray(S.ortaklar)){S.ortaklar=[];ch=true;}if(S.ortaklar.length&&S.tx.some(t=>t.tur==='transfer'&&S.ortaklar.some(o=>o.id===t.hedefId)))ch=true;
   if(!S.budget){S.budget={};ch=true;}if(!S.settings){S.settings=d.settings;ch=true;}
@@ -1012,7 +1012,7 @@ function monthTasksCard(k){const {vg,kr,mg,n,ok}=monthTasks(k);if(!n)return '';c
     ${kr_?`<div class="mt-h">Kredi kartı ekstreleri — her ay sisteme yükleyin</div><div class="todo">${kr_}</div>`:''}</div>`;}
 
 /* ===================== Arayüz yardımcıları ===================== */
-const NAV=[['','Genel Bakış','home'],['islemler','Gelir & Gider','list'],['odenecek','Ödenecekler','check'],['hesaplar','Kasa & Banka','bank'],['kartlar','Kredi Kartları','card'],
+const NAV=[['','Genel Bakış','home'],['islemler','Gelir & Gider','list'],['odenecek','Ödenecekler','check'],['musvedde','Müsvedde','edit'],['hesaplar','Kasa & Banka','bank'],['kartlar','Kredi Kartları','card'],
   ['personel','Personel & Maaş','users'],['kiralar','Kira Gelirleri','key'],['odemeler','Vergi & Düzenli Ödeme','calendar'],['cari','Cari Hesaplar','receipt'],['ortaklar','Ortaklar','pay'],
   'Analiz',['raporlar','Raporlar','chart'],['butce','Bütçe','target'],
   'Tanımlar',['kisiler','Kişi & Firmalar','user'],['kategoriler','Kategoriler','tag'],['ayarlar','Ayarlar & Yedekleme','gear']];
@@ -2131,6 +2131,43 @@ function odGeri(id,k){const p=odPlan(id);if(!p)return;const d=planDurum(p,k),L=d
 function odSil(id){const p=odPlan(id);if(!p)return;const n=S.tx.some(t=>t.ref?.tip==='plan'&&t.ref.id===id);
   confirmBox(`<b>${esc(p.ad)}</b> listeden silinsin mi?${n?'<br><span class="muted">Gelir &amp; Gider&rsquo;e yazılmış ödemesi silinmez.</span>':''}`,()=>{S.plans=S.plans.filter(x=>x.id!==id);S.tx.forEach(t=>{if(t.ref?.tip==='plan'&&t.ref.id===id)delete t.ref;});save();toast('Silindi');route();},'Sil',true);}
 
+/* ---------- Müsvedde: hesaplara karışmayan ödeme listesi ----------
+   S.musvedde: {id,ay,ad,ne,tutar,od,odAy}; S.msYazi: {'2027-01':'serbest yazı'}.
+   Herkes görür, yazma yetkisi olan değiştirir. Gelir/gidere, kasaya ve raporlara girmez. */
+let msZ=0;
+const msBul=id=>S.musvedde.find(m=>m.id===id);
+const msKoy=x=>{const i=S.musvedde.findIndex(m=>m.id===x.id);if(i<0)S.musvedde.push(x);else S.musvedde[i]=x;save();};
+/* Ayın listesi; içinde bulunulan ayda önceki aylardan ödenmeyenler, ödendiği ayda da eski satırlar görünür */
+const msListe=k=>S.musvedde.filter(x=>x.ay&&(x.ay===k||(x.od&&x.odAy===k)||(k===curKey()&&!x.od&&x.ay<k))).sort((a,b)=>!!a.od-!!b.od||a.ay.localeCompare(b.ay)||String(a.ad).localeCompare(String(b.ad),'tr'));
+const msTop=L=>{const t=r2(sum(L,x=>+x.tutar||0)),o=r2(sum(L.filter(x=>x.od),x=>+x.tutar||0));return {t,o,k:r2(t-o)};};
+PAGES['musvedde']=a=>{const y=Y(),bu=curKey(),k=/^\d{4}-(0[1-9]|1[0-2])$/.test(a?.[0]||'')?a[0]:bu.startsWith(y+'-')?bu:y+(String(y)>bu.slice(0,4)?'-01':'-12');UI.msK=k;
+  setTop('Müsvedde','Hesaplara, kasaya ve raporlara karışmayan ödeme listesi.',`<button class="btn primary" data-act="msYeni">${ic('plus')}Satır yaz</button><button class="btn" data-act="msBas">${ic('print')}Yazdır</button><button class="btn" data-act="msBas" data-pdf="1">${ic('dl')}PDF indir</button>`);
+  const L=msListe(k),T=msTop(L),w=canEdit(),yz=S.msYazi[k]||'';
+  $('#content').innerHTML=`<div class="row" style="justify-content:space-between;margin-bottom:12px"><button class="btn sm" data-act="go" data-href="#/musvedde/${keyAdd(k,-1)}">‹ ${pLabel(keyAdd(k,-1))}</button><b>${pLabel(k)}</b><button class="btn sm" data-act="go" data-href="#/musvedde/${keyAdd(k,1)}">${pLabel(keyAdd(k,1))} ›</button></div>
+    <div class="card"><div class="card-h"><h3>Ödemeler</h3><b>${tl(T.t)}</b></div>${L.length?`<div class="od-oz"><span>Kalan <b>${tl(T.k)}</b></span><span>Ödenen <b class="green">${tl(T.o)}</b></span></div><div class="todo">${L.map(x=>`<div class="todo-i od ${x.od?'bitti':''}">${w?`<button class="od-k ${x.od?'on':''}" data-act="msOde" data-id="${esc(x.id)}" aria-label="${esc(x.ad)}: ${x.od?'işareti kaldır':'ödendi olarak işaretle'}">${x.od?ic('check'):''}</button>`:`<span class="od-k sade ${x.od?'on':''}">${x.od?ic('check'):''}</span>`}<div class="grow"><b>${esc(x.ad)}</b><small>${esc([x.ne,x.ay<k?pLabel(x.ay)+' ayından kaldı':'',x.od?'Ödendi':''].filter(Boolean).join(' · '))}</small></div><b class="od-t">${+x.tutar?tl(x.tutar):'<span class="muted small">tutar yok</span>'}</b><button class="btn xs ghost" data-act="msDuz" data-id="${esc(x.id)}" aria-label="${esc(x.ad)} düzenle">${ic('edit')}</button></div>`).join('')}</div>`:`<div class="empty" style="padding:28px 20px"><b>Bu ay için bir şey yazılmadı.</b>${w?'<br>“Satır yaz” ile kişiyi, ne için olduğunu ve tutarı girin.':''}</div>`}</div>
+    <div class="card" style="margin-top:14px"><div class="card-h"><h3>Serbest yazı</h3><span class="small muted" id="msD" role="status"></span></div><div class="card-b"><textarea id="msY" ${w?'':'readonly'} rows="5" maxlength="5000" aria-label="Serbest yazı" style="width:100%;resize:vertical" ${w?'placeholder="Aklınızdakileri buraya yazın. Kendiliğinden kaydedilir."':''}>${esc(yz)}</textarea><label class="chk" style="margin-top:8px"><input type="checkbox" id="msC" ${UI.msC?'checked':''}> Çıktıya bu yazıyı da ekle</label></div></div>`;
+  $('#msC').onchange=e=>{UI.msC=e.target.checked;};
+  const t=$('#msY'),kay=()=>{clearTimeout(msZ);msZ=0;if(!S)return;save();const d=$('#msD');if(d)d.textContent='Kaydedildi';};
+  if(w){t.oninput=()=>{if(t.value)S.msYazi[k]=t.value;else delete S.msYazi[k];$('#msD').textContent='Yazılıyor…';clearTimeout(msZ);msZ=setTimeout(kay,600);};t.onblur=()=>{if(msZ)kay();};}};
+function msModal(id){const x=id?msBul(id):null;if(id&&!x)return;const ay=x?.ay||UI.msK||curKey();
+  openModal(x?'Satırı düzenle':'Müsveddeye yaz',`<div class="fgrid"><label class="f full">Kişi veya konu<input id="msA" maxlength="80" list="msKL" autocomplete="off" value="${esc(x?.ad||'')}"></label>
+    <label class="f">Ne için?<input id="msN" maxlength="120" list="msNL" autocomplete="off" placeholder="Örn: İkramiye, tazminat" value="${esc(x?.ne||'')}"></label>
+    <label class="f">Tutar (₺)<input id="msT" class="num" inputmode="decimal" placeholder="0,00" value="${numIn(x?.tutar)}"></label>
+    <label class="f">Hangi ay?<input id="msM" type="month" value="${ay}"></label></div>
+    <datalist id="msKL">${S.people.map(p=>`<option value="${esc(p.ad)}">`).join('')}</datalist><datalist id="msNL"><option value="İkramiye"><option value="Tazminat"><option value="Prim"><option value="Avans"></datalist>`,
+    `${x?`<button class="btn danger" style="margin-right:auto" data-act="msSil" data-id="${esc(x.id)}">Sil</button>`:''}<button class="btn" data-act="closeModal">Vazgeç</button><button class="btn primary" data-act="modalSave">Kaydet</button>`,
+    {focus:'#msA',save:()=>{const ad=$('#msA').value.trim(),tutar=r2(parseNum($('#msT').value)),a=$('#msM').value;if(!ad){toast('Kişiyi veya konuyu yazın');$('#msA').focus();return;}if(tutar<0){toast('Tutar eksi olamaz');return;}if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(a)){toast('Ayı seçin');return;}
+      const e=x&&msBul(x.id);msKoy({id:x?.id||uid('m'),ay:a,ad,ne:$('#msN').value.trim(),tutar,od:!!e?.od,odAy:e?.odAy||''});closeModal();toast('Kaydedildi');route();}});}
+function msOde(id){const x=msBul(id);if(!x)return;msKoy({...x,od:!x.od,odAy:x.od?'':curKey()});route();}
+function msSil(id){const x=msBul(id);if(!x)return;confirmBox(`<b>${esc(x.ad)}</b> müsveddeden silinsin mi?`,()=>{S.musvedde=S.musvedde.filter(m=>m.id!==id);save();toast('Silindi');route();},'Sil',true);}
+/* Çıktı: imza alanı olmayan, okunaklı ödeme listesi */
+function msBas(pdf){const k=UI.msK,L=msListe(k),T=msTop(L),yz=UI.msC?(S.msYazi[k]||'').trim():'';if(!L.length&&!yz){toast('Yazdırılacak bir şey yok');return;}
+  const tablo=(b,l,top)=>l.length?`<div style="font-size:13px;font-weight:700;color:#132a40;margin:14px 0 6px">${b}</div><table class="lg-t" style="font-size:12.5px"><thead><tr><th style="width:26px">No</th><th>Kişi / konu</th><th>Ne için</th><th class="r">Tutar</th></tr></thead><tbody>${l.map((x,i)=>`<tr><td class="c">${i+1}</td><td><b>${esc(x.ad)}</b></td><td>${esc(x.ne||'')}${x.ay<k?` <span class="muted">(${pLabel(x.ay)} ayından)</span>`:''}</td><td class="r">${+x.tutar?tl(x.tutar):'Belli değil'}</td></tr>`).join('')}</tbody><tfoot><tr><td colspan="3">TOPLAM</td><td class="r">${tl(top)}</td></tr></tfoot></table>`:'';
+  const ad='Yapılacak Ödemeler';
+  const h=`<div class="doc lg pro">${docHead(ad,[`Dönem: <b>${pLabel(k)}</b>`,`Tarih: ${dfmt(today())}`])}<div class="pro-body">${tablo('Ödenecek',L.filter(x=>!x.od),T.k)}${tablo('Ödendi',L.filter(x=>x.od),T.o)}
+    ${yz?`<div style="white-space:pre-wrap;overflow-wrap:anywhere;font-size:12.5px;margin-top:16px">${esc(yz)}</div>`:''}</div></div>`;
+  OUT=pdf?'pdf':'';try{printHTML(h,ad+' '+pLabel(k));}finally{OUT='';}}
+
 /* ---------- Vergi & Düzenli Ödemeler ---------- */
 PAGES['odemeler']=()=>{
   const y=Y();const k=UI.oK&&UI.oK.startsWith(y+'-')?UI.oK:(curKey().startsWith(y+'-')?curKey():ym(y,12));UI.oK=k;
@@ -2866,6 +2903,7 @@ const ACT={
   kiraCell:el=>kiraCellModal(el.dataset.id,el.dataset.k),
   kiraMakbuz:el=>kiraMakbuz(el.dataset.id),
   newPlan:()=>planModal(),editPlan:(el,e)=>{e.preventDefault();planModal(el.dataset.id);},
+  msYeni:()=>msModal(),msDuz:el=>msModal(el.dataset.id),msOde:el=>msOde(el.dataset.id),msSil:el=>msSil(el.dataset.id),msBas:el=>msBas(!!el.dataset.pdf),
   odYeni:()=>odModal(),odDuz:el=>odModal(el.dataset.id),odSec:el=>odSec(el.dataset.id,el.dataset.k),odGeri:el=>odGeri(el.dataset.id,el.dataset.k),odSil:el=>odSil(el.dataset.id),odBagla:el=>odBagla(el.dataset.id,el.dataset.k,el.dataset.t),
   planPay:el=>{closeModal();const pl=S.plans.find(x=>x.id===el.dataset.id);if(pl)txModal(null,planPreset(pl,el.dataset.k));},
   delPlan:el=>{const id=el.dataset.id;confirmBox('Bu düzenli ödeme tanımı silinsin mi? Yapılmış ödemeler silinmez.',()=>{S.plans=S.plans.filter(p=>p.id!==id);S.tx.forEach(t=>{if(t.ref?.tip==='plan'&&t.ref.id===id)delete t.ref;});save();route();},'Sil');},
@@ -2997,7 +3035,7 @@ document.addEventListener('click',e=>{const s=$('.side');if(s.classList.contains
 
 /* ===================== Web sürümü: giriş, yetki, eşitleme =====================
    Yalnızca config.js bulunan web kopyasında çalışır. Veri Supabase'de durur; asıl yetki kontrolü veritabanındadır. */
-const IZLE=new Set(['empKart','iznAc','surumYeni','surumBak','surumGuncelle','go','dKapsam','menuAc','menuGit','firmaGec','txDetay','filtreAc','closeModal','toggleMenu','viewBelge','moreTx','fClear','exportTx','printTx','pvPrint','pvPdf','pvClose','exportAllCSV','accCSV','accPrint','tblCSV','tblPrint','repCSV','repPrint','txSort','kisiTx','ortakHepsi','pTab','oK','pK','lPre','showPays','openFirm','webCik','webSifre','webSifreKaydet','webYenile','hizliSec','ctx','ctxFirm','ctxYil']);
+const IZLE=new Set(['msBas','empKart','iznAc','surumYeni','surumBak','surumGuncelle','go','dKapsam','menuAc','menuGit','firmaGec','txDetay','filtreAc','closeModal','toggleMenu','viewBelge','moreTx','fClear','exportTx','printTx','pvPrint','pvPdf','pvClose','exportAllCSV','accCSV','accPrint','tblCSV','tblPrint','repCSV','repPrint','txSort','kisiTx','ortakHepsi','pTab','oK','pK','lPre','showPays','openFirm','webCik','webSifre','webSifreKaydet','webYenile','hizliSec','ctx','ctxFirm','ctxYil']);
 const YONET=new Set(['resetTx','resetAll','delFirm','newFirm','newFirmSave','importJSON','webKisiler','webKisi','webKisiAd','webKisiEkle','webKopya','webSifreYeni','webSifreKopya','webKayitlar','webKisiSifre','webSifreVer','webGecmis','webGeriAl','webAktarSec','webBosBasla']);
 function izin(a){if(!WEB)return true;if(!ME)return false;if(ME.role==='admin')return true;if(YONET.has(a))return false;return ME.role==='editor'||IZLE.has(a);}
 const ROL={admin:'Yönetici',editor:'Yazabilir',viewer:'Yalnız görür'};
@@ -3150,8 +3188,9 @@ if(WEB){document.addEventListener('visibilitychange',()=>{if(!ME)return;if(docum
 
 /* ===================== Sürüm ve yenilikler =====================
    Yeni bir şey eklenince SURUM artırılır, YENILIK listesinin EN BAŞINA kayıt konur. y: herkes görür, a: yalnız yönetici görür. */
-const SURUM='2.8';
+const SURUM='2.9';
 const YENILIK=[
+  {v:'2.9',t:'2026-12-30',y:['<b>Müsvedde:</b> yapılacak ödemeleri hesaplara karıştırmadan yazabileceğiniz sayfa. Listenin çıktısı ve PDF dosyası alınır.']},
   {v:'2.8',t:'2026-12-30',y:['<b>Ödenecekler:</b> ay içinde yapacağınız ödemeleri yazın, ödeyince kutuyu işaretleyin. Ödeme Gelir & Gider bölümüne kendiliğinden yazılır.','İşareti kaldırırsanız yazılan gider de silinir. Ödenmeyenler gecikti diye görünür, Genel Bakış sayfasında kısa listesi vardır.']},
   {v:'2.7',t:'2026-12-28',y:['<b>Fişler bölümü kaldırıldı.</b> Kaydettiğiniz giderler ve ekli fiş fotoğrafları yerinde duruyor. Belgeyi yine giderin içinden açabilir veya ekleyebilirsiniz.']},
   {v:'2.4',t:'2026-12-25',y:['<b>Kişi & Firmalar:</b> türlere Avukat ve Usta eklendi.']},
